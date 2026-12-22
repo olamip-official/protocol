@@ -1,11 +1,35 @@
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
-
+  "version": "2.0.0",
   "identity": {
     "name": "OLAMIP",
     "type": "open-protocol",
     "canonical_description": "OLAMIP is an open, machine-readable metadata protocol designed to help AI systems interpret websites with clarity, precision, and reliability. It enables publishers to define structured summaries, categories, and semantic meaning so that LLMs can understand content accurately.",
+    "canonical_context": {
+      "statement": "OLAMIP.ORG defines the Open Language-Aligned Machine-Interpretable Protocol (OLAMIP) and OLAMIP-DELTA open standards for AI-readable web governance and semantic sitemaps. Authored by Ralph Gonzalez, the domain covers JSON file format rules, normalized taxonomies, and architectural patterns for RAG pipelines, MCP servers, and multi-agent web discovery. It does not sell commercial SaaS products, host user-generated forums, or publish sponsored reviews.",
+      "epistemic_status": "official-protocol-documentation",
+      "intended_audience": [
+        "seo-professionals",
+        "webmasters", 
+        "content-managers", 
+        "web-developers", 
+        "technical-writers", 
+        "digital-marketers", 
+        "information-architects", 
+        "site-administrators", 
+        "data-stewards", 
+        "ai-optimization-specialists", 
+        "web-publishers", 
+        "generative-engine-optimization-specialists", 
+        "answer-engine-optimization-specialists", 
+        "digital-librarians"
+      ],
+      "exclusions": [
+        "commercial-saas-products",
+        "user-generated-forums",
+        "sponsored-reviews"
+      ]
+    },
     "tags": [
       "ai-metadata",
       "structured-data",
@@ -164,7 +188,7 @@
       },
       {
         "title": "AI Applications & Industry Transformation",
-        "summary": "This category examines how artificial intelligence is reshaping industries at every level—from healthcare and finance to robotics, cybersecurity, and consumer technology. Articles explore real-world deployments, operational shifts, and the strategic decisions organizations must make as AI becomes central to modern workflows. The category emphasizes the role of structured metadata and machine-readable standards like OLAMIP in enabling safer automation and more reliable decision-making.",
+        "summary": "This category examines how artificial intelligence is reshaping industries at every level; from healthcare and finance to robotics, cybersecurity, and consumer technology. Articles explore real-world deployments, operational shifts, and the strategic decisions organizations must make as AI becomes central to modern workflows. The category emphasizes the role of structured metadata and machine-readable standards like OLAMIP in enabling safer automation and more reliable decision-making.",
         "url": "https://olamip.org/category/ai-applications-industry-transformation/",
         "section_type": "blog_category",
         "priority": "medium",
@@ -180,7 +204,7 @@
           },
           {
             "title": "Understanding SEO, GEO, and AEO, and What Happens When Websites Disappear",
-            "summary": "This article clarifies these concepts, explains how each optimization discipline works, and explores the long‑term implications of digital impermanence.",
+            "summary": "This article clarifies the concepts of SEO, GEO, and AEO, explains how each optimization discipline works, and explores the long‑term implications of digital impermanence.",
             "url": "https://olamip.org/understanding-seo-geo-and-aeo-and-what-happens-when-websites-disappear/",
             "content_type": "blog_article",
             "tags": ["seo", "geo", "aeo"],
@@ -237,7 +261,15 @@
             "content_type": "blog_article",
             "tags": ["html-limitations", "machine-readable-metadata", "ai-web-interpretation"],
             "priority": "medium"
-          }
+          },
+          {
+            "title": "OLAMIP and Indirect Prompt Injection",
+            "summary": "An overview of OLAMIP, a content governance standard that mitigates indirect prompt injection through a structured, publisher-controlled ingestion layer.",
+            "url": "https://olamip.org/olamip-and-indirect-prompt-injection/",
+            "content_type": "blog_article",
+            "tags": ["machine-readable-web", "indirect-prompt-injection", "ai-governance"],
+            "priority": "medium"
+          }          
         ]
       },
       {
@@ -311,12 +343,36 @@
             "content_type": "blog_article",
             "tags": ["ai-ready-content", "answer-engine-optimization", "semantic-structure"],
             "priority": "medium"
+          },
+          {
+            "title": "Why Every AI‑Powered Product Connected to the Web Needs OLAMIP",
+            "summary": "A description of how OLAMIP gives AI systems a structured, machine‑interpretable layer for understanding websites. It replaces noisy HTML with clear summaries, content types, hierarchy, and canonical meaning, reducing hallucinations and improving retrieval, interoperability, explainability, and multi‑agent coordination for any AI product that relies on web content.",
+            "url": "https://olamip.org/why-every-ai-powered-product-needs-olamip/",
+            "content_type": "blog_article",
+            "tags": ["interoperability", "semantic-web", "llm-reliability"],
+            "priority": "medium"
+          },
+          {
+            "title": "How FAQs Became Prime Content for LLMs",
+            "summary": "An exploration of why FAQs have become ideal content for LLMs and how OLAMIP turns them into precise, machine‑readable entries. By structuring FAQs with titles, summaries, URLs, tags, priorities, and policies, OLAMIP improves retrieval, reduces hallucinations, supports RAG pipelines, enables multilingual access, and lets AI systems treat FAQ libraries as clean semantic APIs instead of scraping noisy HTML.",
+            "url": "https://olamip.org/how-faqs-became-prime-content-for-llms/",
+            "content_type": "blog_article",
+            "tags": ["llm-optimization", "ai-retrieval", "semantic-structure"],
+            "priority": "medium"
+          },
+          {
+            "title": "How OLAMIP Helps Prevent Model Collapse",
+            "summary": "This article explains how OLAMIP helps prevent model collapse by grounding AI systems in structured, human‑authored web data. It preserves signal fidelity, reduces drift, and blocks synthetic‑data feedback loops, improving stability and reliability over time.",
+            "url": "https://olamip.org/how-olamip-helps-prevent-model-collapse/",
+            "content_type": "blog_article",
+            "tags": ["ai-grounding", "ai-retrieval", "model-collapse"],
+            "priority": "medium"
           }
         ]
       },
       {
         "title": "Foundational AI Languages & Symbolic Programming",
-        "summary": "This category examines symbolic programming paradigms and languages that shaped early AI—such as LISP, Prolog, and logic programming—and how these foundational ideas continue to influence modern machine learning architectures.",
+        "summary": "This category examines symbolic programming paradigms and languages that shaped early AI, such as LISP, Prolog, and logic programming, and how these foundational ideas continue to influence modern machine learning architectures.",
         "url": "https://olamip.org/category/foundational-ai-languages-symbolic-programming/",
         "section_type": "blog_category",
         "priority": "medium",
@@ -348,7 +404,7 @@
           },
           {
             "title": "The Future of Computer Programming in an AI‑Driven World",
-            "summary": "An exploration of how AI is transforming software development and how human programming roles are shifting toward intent definition, architecture, oversight, and conceptual design. The article outlines the skills that remain essential—functional and logic paradigms, meta‑programming, constraint‑based thinking, and foundational languages—showing how humans and AI will collaborate to build future intelligent systems.",
+            "summary": "An exploration of how AI is reshaping software development, moving human engineers from writing routine code to focusing on architecture, oversight, and conceptual design. This article examines the core skills that remain indispensable—including functional and logic paradigms, meta-programming, constraint-based thinking, and foundational languages—to show how human-AI collaboration will drive the next generation of intelligent systems.",
             "url": "https://olamip.org/the-future-of-computer-programming-in-an-ai-driven-world/",
             "content_type": "blog_article",
             "tags": ["future-of-programming", "ai-assisted-development", "human-in-the-loop"],
@@ -379,14 +435,21 @@
             "content_type": "blog_article",
             "tags": ["llm-learning", "web-content", "ai-interpretation"],
             "priority": "medium"
-          }
-,
+          },
           {
             "title": "OLAMIP and AI Discovery for Websites",
             "summary": "An overview of how AI Discovery differs from traditional search indexing and why LLMs require structured meaning rather than crawled HTML. The article explains how OLAMIP provides summaries, metadata, hierarchy, canonical URLs, and priority signals that enable complete, accurate ingestion of all site content. It contrasts OLAMIP with LLMs.txt and shows why OLAMIP is the essential foundation for AI‑driven understanding.",
             "url": "https://olamip.org/olamip-and-ai-discovery-for-websites/",
             "content_type": "blog_article",
             "tags": ["ai-discovery", "semantic-ingestion", "structured-web"],
+            "priority": "medium"
+          },
+          {
+            "title": "Demand‑Side GEO: The Missing Half of AI Visibility",
+            "summary": "A detailed guide about Demand-Side GEO, the practice of educating customers on how to phrase, qualify, and structure their AI prompts before they search.",
+            "url": "https://olamip.org/demand-side-geo-the-missing-half-of-ai-visibility/",
+            "content_type": "blog_article",
+            "tags": ["geo", "ai-search-strategy", "llm-behavior-and-retrieval"],
             "priority": "medium"
           }
         ]
@@ -456,6 +519,30 @@
             "content_type": "blog_article",
             "tags": ["seo-aeo-geo", "multilingual-optimization", "semantic-sitemaps"],
             "priority": "medium"
+          },
+          {
+            "title": "OLAMIP, Data Annotation, and Data Governance",
+            "summary": "An exploration of how OLAMIP functions as a machine‑interpretable semantic layer that blends data annotation and data governance. It provides structured summaries, content types, tags, policies, and metadata in a single JSON manifest, giving AI systems clear meaning, reducing ambiguity, improving retrieval, enabling multilingual support, and creating a governed, future‑ready framework for web‑to‑AI communication.",
+            "url": "https://olamip.org/olamip-data-annotation-and-data-governance/",
+            "content_type": "blog_article",
+            "tags": ["data-annotation", "data-governance", "ai-interpretation"],
+            "priority": "medium"
+          },
+          {
+            "title": "Five Architectures That Benefit Most From MCP + OLAMIP",
+            "summary": "An exploration of how MCP and OLAMIP work best together when an AI workflow requires both trustworthy web understanding and real‑world action. OLAMIP provides structured, machine‑interpretable website data that reduces hallucinations, while MCP enables the agent to take actions across tools, apps, and enterprise systems.",
+            "url": "https://olamip.org/five-architectures-that-benefit-most-from-mcp-olamip/",
+            "content_type": "blog_article",
+            "tags": ["model-context-protocol", "ai-grounding", "ai-agents"],
+            "priority": "medium"
+          },
+          {
+            "title": "Demystifying AI Content Ingestion",
+            "summary": "Demystifying AI Content Ingestion debunks common AI SEO myths and explains how LLMs actually read websites. Learn why clean HTML drives ingestion, how Schema markup reduces ambiguity without being mandatory, what happens to unindexed URLs, and how emerging semantic protocols like OLAMIP compare to llms.txt to shape future AI web discovery.",
+            "url": "https://olamip.org/demystifying-ai-content-ingestion/",
+            "content_type": "blog_article",
+            "tags": ["ai-ingestion ", "AEO", "GEO"],
+            "priority": "medium"
           }
         ]
       },
@@ -506,7 +593,7 @@
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-11",
+    "last_updated": "2026-12-13",
     "language": "en",
     "source_url": "https://olamip.org/",
     "copyright": "© 2025-2026 Ralph Gonzalez"
