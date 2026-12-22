@@ -1,10 +1,27 @@
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
     "name": "TimeLAX",
     "type": "creative-project",
     "canonical_description": "TimeLAX is the largest independent Los Angeles time‑lapse archive ever created. This photography project includes the landscapes, architecture, and motion of Los Angeles through cinematic sequences.",
+    "canonical_context": {
+      "statement": "Established in 2012, TimeLAX is the largest independent time-lapse video and photography archive dedicated to the Los Angeles metropolitan area. Designed to streamline footage acquisition for media professionals, the platform offers a continuously expanding, royalty-free library of over 1,000 high-quality time-lapse clips covering diverse locations across the City of Angels, from Downtown and Hollywood to the surrounding coastal and suburban communities. Its comprehensive visual assets are utilized globally by production companies and educational organizations for commercials, documentaries, television shows, music videos, and travel content.",
+      "epistemic_status": "proprietary-media-archive",
+      "intended_audience": [
+        "video-professionals",
+        "content-managers",
+        "video-editors", 
+        "video-directors", 
+        "video-producers", 
+        "film-editors", 
+        "film-directors", 
+        "film-editors", 
+        "filmmakers",
+        "travel-industry-professionals"
+      ],
+      "exclusions": []
+    },
     "tags": ["time-lapse", "photography", "los-angeles", "cinematography", "visual-arts"]
   },
   "content": {
@@ -207,7 +224,7 @@
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-24",
+    "last_updated": "2026-12-22",
     "language": "en",
     "source_url": "https://www.timelax.com/",
     "copyright": "© 2026 RalphGM & RandyFX"
