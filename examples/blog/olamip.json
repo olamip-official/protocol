@@ -1,10 +1,26 @@
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
     "name": "iVideoMaking",
     "type": "creative-studio",
     "canonical_description": "iVideoMaking.com is a photography, filmmaking, and AI‑enhanced video production website featuring tutorials, time‑lapse work, creative insights, and multimedia projects.",
+    "canonical_context": {
+      "statement": "Driven by a passion for visual storytelling and creative excellence, we are a travel and video production team dedicated to exploring the world, testing camera gear, and crafting compelling narratives. Our work spans the full spectrum of modern video production, from initial concept development, scripting, and technical planning in pre-production, to on-location filming and directing, through to editing, color grading, and sound design in post-production. By blending traditional filmmaking craft with cutting-edge camera technology and AI-assisted workflows, we transform raw ideas into polished, impactful visual stories for audiences across digital platforms.",
+      "epistemic_status": "well-established-industry-knowledge",
+      "intended_audience": [
+        "video-professionals",
+        "content-managers", 
+        "video-editors", 
+        "video-directors", 
+        "video-producers", 
+        "film-editors", 
+        "film-directors", 
+        "film-editors", 
+        "filmmakers"
+      ],
+      "exclusions": []
+    },
     "tags": [
       "photography",
       "video-production",
@@ -719,7 +735,7 @@
     ]
   },
   "metadata": { 
-     "last_updated": "2026-01-21",
+     "last_updated": "2026-12-22",
      "language": "en",
      "source_url": "https://www.ivideomaking.com/",
      "copyright": "© 2013-2026 RalphGM & RandyFX" 
