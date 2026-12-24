@@ -1,6 +1,6 @@
 # OLAMIP File Format Specification
 
-*Copyright © 2025 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
 *The OLAMIP file is a structured JSON document that summarizes your site’s most important pages in a machine-readable format. It helps AI systems understand your content with clarity and intent by providing canonical descriptions, structured sections, and metadata that LLMs can parse reliably.*
 
