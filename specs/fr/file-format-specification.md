@@ -1,5 +1,7 @@
 # Spécification du format de fichier (File Format Specification)
 
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
+
 *Le fichier OLAMIP est un document JSON structuré qui résume les pages les plus importantes de votre site dans un format lisible par machine. Il aide les systèmes d'IA à comprendre votre contenu avec clarté et intention en fournissant des descriptions canoniques, des sections structurées et des métadonnées que les LLM peuvent analyser de manière fiable.*
 
 Le fichier OLAMIP (`/olamip.json`) est un document JSON structuré qui fournit des résumés sélectionnés des pages les plus importantes de votre site web. Il est conçu pour être facilement analysé par les grands modèles de langage (LLM), leur permettant de comprendre, de hiérarchiser et d'utiliser votre contenu avec clarté, précision et intention. La version `2.0.0` est la version stable actuelle.

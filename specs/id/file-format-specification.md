@@ -1,5 +1,7 @@
 # Spesifikasi Format File (File Format Specification)
 
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
+
 *File OLAMIP adalah dokumen JSON terstruktur yang merangkum halaman-halaman terpenting di situs Anda dalam format yang dapat dibaca mesin. File ini membantu sistem AI memahami konten Anda dengan jelas dan terarah dengan menyediakan deskripsi kanonis, bagian terstruktur, dan metadata yang dapat diuraikan (parse) oleh LLM secara andal.*
 
 File OLAMIP (`/olamip.json`) adalah dokumen JSON terstruktur yang menyediakan ringkasan terkurasi dari halaman-halaman terpenting di situs web Anda. File ini dirancang agar mudah diuraikan oleh model bahasa besar (LLM), sehingga memungkinkan mereka memahami, memprioritaskan, dan menggunakan konten Anda dengan kejelasan, akurasi, dan tujuan yang tepat. Versi `2.0.0` adalah rilis stabil saat ini.

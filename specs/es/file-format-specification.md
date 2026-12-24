@@ -1,6 +1,6 @@
 # Especificación del Formato de Archivo
 
-*Copyright © 2025 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
 ## Descripción General
 

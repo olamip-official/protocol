@@ -1,5 +1,7 @@
 # Dateiformat-Spezifikation (File Format Specification)
 
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
+
 *Die OLAMIP-Datei ist ein strukturiertes JSON-Dokument, das die wichtigsten Seiten Ihrer Website in einem maschinenlesbaren Format zusammenfasst. Sie hilft KI-Systemen, Ihre Inhalte klar und zielgerichtet zu verstehen, indem sie kanonische Beschreibungen, strukturierte Abschnitte und Metadaten bereitstellt, die LLMs zuverlässig parsen können.*
 
 Die OLAMIP-Datei (`/olamip.json`) ist ein strukturiertes JSON-Dokument, das kuratierte Zusammenfassungen der wichtigsten Seiten Ihrer Website bereitstellt. Sie ist so konzipiert, dass sie von Large Language Models (LLMs) einfach geparst werden kann, sodass diese Ihre Inhalte mit Klarheit, Präzision und Absicht verstehen, priorisieren und nutzen können. Version `2.0.0` ist das aktuelle stabile Release.

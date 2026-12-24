@@ -1,5 +1,7 @@
 # Vipimo vya Muundo wa Faili (File Format Specification)
 
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
+
 *Faili la OLAMIP ni hati ya JSON iliyopangwa ambayo hufanya muhtasari wa kurasa muhimu zaidi za tovuti yako katika muundo unaoweza kusomwa na mashine. Husaidia mifumo ya AI kuelewa maudhui yako kwa uwazi na dhamira kwa kutoa maelezo ya msingi, sehemu zilizopangwa, na metadata ambazo miundo mikubwa ya lugha (LLMs) inaweza kuchakata kwa uaminifu.*
 
 Faili la OLAMIP (`/olamip.json`) ni hati ya JSON iliyopangwa ambayo hutoa muhtasari uliochaguliwa kwa umakini wa kurasa muhimu zaidi za tovuti yako. Imeundwa ili ichakatwe kwa urahisi na Miundo Mikubwa ya Lugha (LLMs), na kuziwezesha kuelewa, kupanga vipaumbele, na kutumia maudhui yako kwa uwazi, usahihi, na dhamira. Toleo la `2.0.0` ndilo toleo thabiti la sasa.
