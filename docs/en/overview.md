@@ -1,6 +1,6 @@
 # OLAMIP Overview
 
-*Copyright © 2025 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-20206 Ralph Gonzalez – https://olamip.org*
 
 ## Open Language‑Aligned Machine‑Interpretable Protocol
 
@@ -84,8 +84,19 @@ Describes the website or organization:
 
 - `name` — required  
 - `type` — required  
-- `canonical_description` — required  
-- `tags` — optional  
+- `canonical_description` — required
+- `canonical_context` — required 
+- `temporal_scope` — optional  
+- `tags` — optional
+
+#### 4.1.1 Canonical Context Object
+
+defines the site’s subject matter, editorial purpose, authority level, target audience, and content exclusions.
+
+- `statement` — required  
+- `epistemic_status` — required  
+- `intended_audience` — required
+- `exclusions` — required 
 
 ### 4.2 Content Object
 
@@ -140,7 +151,7 @@ Required fields:
 
 Optional fields:
 
-- `policy`, `tags`, `priority`, `published`, `language`, `metadata`  
+- `policy`, `tags`, `priority`, `published`, `language`, `temporal_scope`, `metadata`  
 
 URLs are required because they uniquely identify content and allow AI systems to verify, deduplicate, and cross‑reference pages.
 
