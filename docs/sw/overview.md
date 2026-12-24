@@ -1,154 +1,165 @@
 # Muhtasari wa OLAMIP
 
-*Haki miliki © 2025 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
 ## Open Language‑Aligned Machine‑Interpretable Protocol
 
-OLAMIP ni kiwango huria kinachowezesha tovuti kuwasiliana kwa uwazi na kwa makusudi na mifumo ya akili bandia. Badala ya kulazimisha mifumo mikubwa ya lugha (LLMs) kubashiri maana kutoka kwa HTML, CSS, na JavaScript zenye kelele, OLAMIP hutoa muwakilishi safi, uliopangwa, na unaoweza kufasiriwa na mashine wa maudhui muhimu zaidi ya tovuti yako.
+OLAMIP ni kiwango huria kinachowezesha tovuti kuwasiliana kwa uwazi na dhamira na mifumo ya AI. Badala ya kulazimisha miundo mikubwa ya lugha (LLMs) kubahatisha maana kutoka kwenye HTML, CSS, na JavaScript zenye kelele, OLAMIP hutoa uwakilishi safi, uliopangwa, na unaoweza kufasiriwa na mashine wa maudhui muhimu zaidi ya tovuti yako.
 
-Hati hii inatoa utangulizi wa juu kuhusu madhumuni ya OLAMIP, falsafa yake, muundo wa faili, na mtindo wa masasisho.
-
----
-
-## 1. Kwa nini OLAMIP iliundwa
-
-Tovuti za kisasa zimeundwa kwa ajili ya vivinjari, si kwa ajili ya AI. Kwa sababu hiyo, LLMs hupata ugumu na:
-
-- HTML yenye mpangilio mzito  
-- Maudhui yanayotolewa na JavaScript  
-- Menyu za urambazaji, matangazo, na vipengele vilivyojirudia  
-- Kurasa za nakala au zisizo muhimu  
-
-LLMs *tayari* hutembelea tovuti yako, lakini mara nyingi huzikosea. OLAMIP hutatua hili kwa kutoa kile ambacho mifumo ya AI inahitaji:
-
-- Faili nyepesi ya JSON (`/olamip.json`)  
-- Muhtasari safi ulioratibiwa na binadamu  
-- Metadata iliyopangwa  
-- URL za kikanoni  
-- Muundo wazi wa sehemu, sehemu ndogo, na ingizo  
-
-Kwa kutumia OLAMIP, unachukua udhibiti wa jinsi AI inavyoelewa na kuwakilisha maudhui yako.
+Hati hii inatoa utangulizi wa kiwango cha juu kuhusu madhumuni, falsafa, muundo wa faili, na mfumo wa sasisho wa OLAMIP.
 
 ---
 
-## 2. Falsafa Kuu: Rafiki kwa Binadamu + Rafiki kwa Mashine
+## 1. Kwa Nini OLAMIP Iliundwa
+
+Tovuti za kisasa zinajengwa kwa ajili ya vivinjari, si kwa ajili ya AI. Matokeo yake, LLMs hupata changamoto na:
+
+* HTML yenye mzigo mkubwa wa muundo (layout)
+* Maudhui yanayotolewa na JavaScript
+* Menyu za urambazaji, matangazo, na maandishi ya kawaida yanayojirudia (boilerplate)
+* Kurasa nakala au zisizohusiana
+
+LLMs *tayari* zinatambaa kwenye tovuti yako, lakini mara nyingi hutoa tafsiri potofu. OLAMIP inatatua hili kwa kuipa mifumo ya AI kile hasa inachohitaji:
+
+* Faili jepesi la JSON (`/olamip.json`)
+* Muhtasari safi ulioteuliwa na binadamu
+* Metadata iliyopangwa
+* URL za msingi (Canonical URLs)
+* Mpangilio wazi (hierarchy) wa sehemu, sehemu ndogo, na maingizo
+
+Kwa kutumia OLAMIP, unadhibiti jinsi AI inavyoelewa na kuwasilisha maudhui yako.
+
+---
+
+## 2. Falsafa ya Msingi: Rafiki kwa Binadamu + Rafiki kwa Mashine
 
 OLAMIP imeundwa kama daraja la mawasiliano kati ya binadamu na AI. Kila sehemu ya itifaki lazima iwe:
 
 | Kanuni | Rafiki kwa Binadamu | Rafiki kwa Mashine |
-|--------|----------------------|----------------------|
-| Muundo wa Faili | Rahisi kuandika na kuthibitisha | JSON thabiti na linalotabirika |
-| Majina ya Sehemu | Ya moja kwa moja na ya kueleweka | Herufi ndogo, inayofuata schema |
-| Muhtasari | Lugha wazi, inayoendana na chapa | Fupi, ya ukweli, tajiri kisemantiki |
-| Mfumo wa Kipaumbele | Lebo rahisi (`"high"`, `"medium"`, `"low"`) | Inaweza kubadilishwa kuwa uzani wa upangaji |
-| Nyaraka | Mwongozo wa lugha rahisi | Schema za JSON, sheria za uthibitishaji |
-| Zana | Vizalishaji, programu-jalizi za CMS | Zana za CLI, parser, test suite |
+| --- | --- | --- |
+| Muundo wa Faili | Rahisi kuandika na kuthibitisha | JSON kali na inayotabirika |
+| Majina ya Sehemu | Ya moja kwa moja na yanayojieleza | Herufi ndogo, inayofuata schema |
+| Muhtasari | Lugha wazi inayolingana na chapa | Fupi, ya ukweli, yenye maana ya kina |
+| Mfumo wa Kipaumbele | Lebo rahisi (`"high"`, `"medium"`, `"low"`) | Inayoweza kuoanishwa na uzito wa upangaji |
+| Nyaraka | Miongozo ya lugha rahisi | Schema za JSON, kanuni za uthibitishaji |
+| Zana | Vizalishaji (generators), programu-jalizi za CMS | Zana za CLI, vichanganuzi, seti za majaribio |
 
-- **Kwa binadamu:** OLAMIP lazima iwe rahisi kutumia bila utaalamu wa kina wa kiufundi.  
-- **Kwa mashine:** OLAMIP lazima iwe thabiti, ya kutabirika, na isiyo na utata.
+* **Kwa binadamu:** OLAMIP lazima iwe rahisi kutumia bila utaalamu wa kina wa kiufundi.
+* **Kwa mashine:** OLAMIP lazima iwe iliyopangwa, inayotabirika, na isiyo na utata.
 
 ---
 
-## 3. Faili ya OLAMIP (`/olamip.json`)
+## 3. Faili la OLAMIP (`/olamip.json`)
 
-Faili ya OLAMIP ni hati ya JSON iliyopangwa na kuhifadhiwa katika:
+Faili la OLAMIP ni hati ya JSON iliyopangwa inayohifadhiwa kwenye:
 
 `https://yourdomain.com/olamip.json`
 
-Ina:
+Lina:
 
-- `protocol` — lazima iwe `"OLAMIP"`  
-- `version` — toleo la itifaki  
-- `identity` — utambulisho wa tovuti  
-- `content` — muundo wa maudhui  
-- `metadata` — lugha, tarehe ya masasisho, na mengine  
+* `protocol` — lazima iwe `"OLAMIP"`
+* `version` — toleo la itifaki
+* `identity` — wewe ni nani
+* `content` — mpangilio wa kimuundo wa tovuti yako
+* `metadata` — lugha, tarehe ya sasisho la mwisho, na sehemu nyingine za kimataifa
 
-### 3.1 Tag za Ugunduzi
+### 3.1 Lebo za Ugunduzi (Discovery Tags)
 
-Ili kuhakikisha AI inaweza kupata faili yako ya OLAMIP kwa uhakika, ongeza:
+Ili kuhakikisha mifumo ya AI inaweza kupata faili lako la OLAMIP kwa uaminifu, jumuisha lebo zote mbili:
 
 ```html
 <link rel="olamip" href="https://yourdomain.com/olamip.json">
 <meta name="olamip-location" content="https://yourdomain.com/olamip.json">
 ```
 
-Kutumia zote mbili huongeza uthabiti na utangamano.
+Kutumia zote mbili kunatoa akiba (redundancy), utangamano, na maandalizi ya siku zijazo.
 
 ---
 
 ## 4. Muundo wa Faili
 
-### 4.1 Kitu cha Identity
+### 4.1 Kipengee cha Utambulisho (`identity`)
 
-Hufafanua tovuti au shirika:
+Inaelezea tovuti au shirika:
 
-- `name` — lazima  
-- `type` — lazima  
-- `canonical_description` — lazima  
-- `tags` — hiari  
+* `name` — inahitajika
+* `type` — inahitajika
+* `canonical_description` — inahitajika
+* `canonical_context` — inahitajika
+* `temporal_scope` — ya hiari
+* `tags` — ya hiari
 
-### 4.2 Kitu cha Content
+#### 4.1.1 Kipengee cha Muktadha wa Msingi (`canonical_context`)
 
-Hujumuisha:
+Kinafafanua mada ya tovuti, lengo la uhariri, kiwango cha mamlaka, hadhira lengwa, na vizuizi vya maudhui.
 
-- `overview`  
-- `sections`  
-- `subsections` (hiari)  
-- `entries` (vipengele vya maudhui vya mwisho)  
+* `statement` — inahitajika
+* `epistemic_status` — inahitajika
+* `intended_audience` — inahitajika
+* `exclusions` — inahitajika
 
-Muundo unaweza kuwa na kina kisicho na kikomo.
+### 4.2 Kipengee cha Maudhui (`content`)
 
-### 4.3 Sections
+Kina:
 
-Sehemu hukusanya maudhui yanayohusiana. Inahitaji:
+* `overview` (muhtasari)
+* `sections` (sehemu)
+* `subsections` za hiari (sehemu ndogo)
+* `entries` (vipimo vidogo zaidi vya maudhui)
 
-- `title`  
-- `summary`  
-- `url`  
-- `section_type`  
+Hii inasaidia kina kisicho na kikomo cha kupachika vipengee (nesting).
 
-Hiari:
+### 4.3 Sehemu (`sections`)
 
-- `policy` (`"allow"` au `"forbid"`)  
-- `tags`  
-- `priority`  
-- `published`  
-- `language`  
-- `subsections`  
-- `entries`  
+Sehemu hukusanya maudhui yanayohusiana. Sehemu zinazohitajika ni pamoja na:
 
-**Urithi wa sera:**  
-Ikiwa haijawekwa, inarithi kutoka kwa mzazi. Chaguo-msingi ni `"allow"`.
+* `title`
+* `summary`
+* `url`
+* `section_type`
 
-### 4.4 Entries
+Sehemu za hiari ni pamoja na:
 
-Ni vipengele vya maudhui kama:
+* `policy` (`"allow"` au `"forbid"`)
+* `tags`
+* `priority`
+* `published`
+* `language`
+* `subsections`
+* `entries`
 
-- Makala za blogu  
-- Habari  
-- Bidhaa  
-- Kurasa za nyaraka  
-- Makala za utafiti  
-- Faili za media  
+**Urithi wa sera (Policy inheritance):**\
+Ikiachwa, sera hurithiwa kutoka kwa wazazi. Thamani chaguomsingi ni `"allow"`.
 
-Inahitaji:
+### 4.4 Maingizo (`entries`)
 
-- `title`  
-- `summary`  
-- `url`  
-- `content_type`  
+Maingizo yanawakilisha vipengee binafsi vya maudhui kama vile:
 
-Hiari:
+* Makala za blogu
+* Habari
+* Bidhaa
+* Kurasa za nyaraka
+* Makala za utafiti
+* Vipengee vya vyombo vya habari
 
-- `policy`, `tags`, `priority`, `published`, `language`, `metadata`  
+Sehemu zinazohitajika:
 
-URL ni lazima kwa sababu hutambulisha maudhui kipekee na huruhusu AI kuthibitisha na kuondoa marudio.
+* `title`
+* `summary`
+* `url`
+* `content_type`
+
+Sehemu za hiari:
+
+* `policy`, `tags`, `priority`, `published`, `language`, `temporal_scope`, `metadata`
+
+URL zinahitajika kwa sababu zinatambua maudhui kipekee na kuruhusu mifumo ya AI kuthibitisha, kuondoa nakala, na kufanya marejeleo mtambuka ya kurasa.
 
 ---
 
 ## 5. Metadata na Usaidizi wa Lugha
 
-Mfano wa metadata:
+Kipengee cha metadata (`metadata`) kinaweza kujumuisha:
 
 ```json
 {
@@ -161,141 +172,144 @@ Mfano wa metadata:
 
 ### Usaidizi wa Lugha Nyingi
 
-Lugha inaweza kufafanuliwa katika:
+Lugha inaweza kubainishwa katika:
 
-- kiwango cha faili  
-- kiwango cha sehemu  
-- kiwango cha ingizo  
+* Ngazi ya faili
+* Ngazi ya sehemu
+* Ngazi ya ingizo
 
-Tumia misimbo ya BCP‑47 kama `sw`, `en`, `es`, `pt-BR`.
+Tumia misimbo ya lugha ya BCP‑47 (k.m., `en`, `sw`, `es`, `pt-BR`, `zh-CN`).
 
-Hii husaidia AI:
+Hii husaidia mifumo ya AI:
 
-- kuchagua tokenizer sahihi  
-- kuepuka kuchanganya lugha  
-- kuboresha usahihi wa utafutaji  
-- kupunguza “hallucinations”  
+* Kuchagua vikata maneno (tokenizers) sahihi
+* Kuepuka kuchanganya lugha
+* Kuboresha usahihi wa utafutaji (retrieval)
+* Kupunguza taarifa za kubuni (hallucinations)
 
 ---
 
-## 6. Tags na Kipaumbele
+## 6. Lebo na Kipaumbele
 
-### 6.1 Tags
+### 6.1 Lebo (`tags`)
 
-Tags hutoa vidokezo vya kisemantiki. Lazima ziwe:
+Lebo hutoa ishara nyepesi za kisemantiki. Lazima ziwe:
 
-- herufi ndogo  
-- neno moja  
-- ASCII  
-- zenye viunganishi kwa maneno mengi  
-- thabiti  
+* Herufi ndogo (lowercase)
+* Neno moja
+* Herufi za ASCII
+* Zenye kistari kwa dhana za maneno mengi
+* Thabiti katika maingizo yote
 
-Mfano:
+Mifano:
 
-| Dhana | Tag Sahihi |
-|--------|------------|
+| Dhana | Lebo Halali |
+| --- | --- |
 | Los Angeles | `los-angeles` |
 | Machine Learning | `machine-learning` |
 | Data Science | `data-science` |
 
-### 6.2 Kipaumbele
+Lebo husaidia mifumo ya AI kukusanya, kuondoa utata, na kutafuta maudhui kwa usahihi zaidi.
 
-Viwango:
+### 6.2 Kipaumbele (`priority`)
 
-- `high` — maudhui muhimu  
-- `medium` — chaguo-msingi  
-- `low` — maudhui ya niche au ya zamani  
+Thamani:
 
-Tumia `high` kwa kiasi (5–10%).
+* `high` — maudhui makuu (flagship)
+* `medium` — thamani chaguomsingi
+* `low` — maudhui maalum au ya zamani
+
+Tumia `high` kwa wastani (5–10% ya maingizo).
 
 ---
 
 ## 7. Masasisho ya Delta (`olamip-delta.json`)
 
-Tovuti hubadilika kila mara. OLAMIP inaunga mkono masasisho ya hatua kwa hatua kupitia faili ya hiari:
+Tovuti zinabadilika kila wakati. OLAMIP inasaidia masasisho ya nyongeza kupitia faili la hiari linaloambatana nalo:
 
 `/olamip-delta.json`
 
-Ina:
+Faili hili lina:
 
-- ingizo jipya  
-- ingizo lililosasishwa  
-- URL zilizofutwa  
+* Maingizo yaliyoongezwa
+* Maingizo yaliyosasishwa
+* URL zilizofutwa
 
-### 7.1 Kwa nini Delta ni Muhimu
+### 7.1 Kwa Nini Masasisho ya Delta ni Muhimu
 
-- AI inabaki na taarifa mpya bila kuchakata faili nzima.  
-- Katalogi kubwa zinadhibitika.  
-- Masasisho huenea haraka.  
-- Hakuna mabadiliko yanayopotea.  
+* Mifumo ya AI inabaki ya sasa bila kuchakata upya faili zima.
+* Katalogi kubwa zinabaki rahisi kusimamia.
+* Masasisho yanaenea haraka.
+* Hakuna mabadiliko yanayokosekana.
 
-### 7.2 Dirisha la Delta Linalosogea (Pendekezwa)
+### 7.2 Dirisha la Delta Linalozunguka (Inapendekezwa)
 
-Hifadhi masasisho ya siku 7–30 katika faili moja.  
-AI hutumia kwa mpangilio wa muda.
+Hifadhi delta zote za siku 7–30 zilizopita katika faili moja.\
+Mifumo ya AI huzitumia kwa mpangilio wa muda ili kubaki katika usawazishaji.
 
-### 7.3 Faili za Delta Zenye Toleo (Mbadala)
+### 7.3 Faili za Delta Zenye Matoleo (Mbadala)
 
-Mfano:
+Chapisha faili tofauti:
 
-`/olamip-delta-2026-03-01.json`  
-`/olamip-delta-2026-03-02.json`
+`/olamip-delta-2026-03-01.json`\
+`/olamip-delta-2026-03-02.json`\
+...
 
-Inafaa kwa tovuti zenye mabadiliko mengi (habari, e‑commerce, nyaraka).
+Bora kwa tovuti zenye maudhui mengi (habari, biashara ya mtandaoni, nyaraka).
 
 ### 7.4 Ugunduzi
 
-Faili kuu pekee huhitaji `<link>` na `<meta>`.  
-AI hutafuta faili za delta katika folda hiyo hiyo.
+Ni faili kuu la OLAMIP pekee linalohitaji lebo za `<link>` na `<meta>`.\
+Mifumo ya AI hutafuta faili za delta kiotomatiki katika saraka (directory) ileile.
 
 ---
 
-## 8. OLAMIP dhidi ya Sitemaps za Kawaida
+## 8. OLAMIP dhidi ya Ramani za Tovuti za Kawaida (Sitemaps)
 
-- Sitemap ya XML: “Hizi ni kurasa zangu.”  
-- OLAMIP: “Hivi ndivyo tovuti yangu inamaanisha.”  
+* XML Sitemap: “Hizi ni kurasa zangu.”
+* OLAMIP: “Hii ndiyo maana ya tovuti yangu.”
 
-Sitemaps huorodhesha URL.  
+Ramani za tovuti huorodhesha URL.\
 OLAMIP hutoa:
 
-- muhtasari  
-- aina za maudhui  
-- muundo wa sehemu  
-- tags  
-- metadata  
-- kipaumbele  
-- sera za usomaji  
+* Muhtasari
+* Aina za maudhui
+* Mpangilio wa sehemu
+* Lebo
+* Metadata
+* Vipaumbele
+* Sera za upakiaji (Ingestion policies)
 
-Pamoja na schema.org, OLAMIP hutoa uelewa kamili wa tovuti kwa AI.
+Pamoja na schema.org, OLAMIP huipa mifumo ya AI uelewa kamili na ulioteuliwa na binadamu wa tovuti yako.
 
 ---
 
-## 9. Maswali ya Mara kwa Mara (Muhtasari)
+## 9. Maswali Yanayoulizwa Mara kwa Mara (Muhtasari)
 
-### Je, OLAMIP hufichua taarifa binafsi?
+### Je, OLAMIP inafichua taarifa binafsi?
 
-Hapana. Hutoa muhtasari wa maudhui ya umma tu.
+Hapana. Inafanya muhtasari wa maudhui yanayopatikana kwa umma pekee.
 
-### Je, washindani wanaweza kutumia faili yangu?
+### Je, washindani wanaweza kutumia faili langu la OLAMIP?
 
-Sio zaidi ya kutumia kurasa zako za umma.
+Si zaidi ya jinsi wanavyotumia kurasa zako za umma tayari.
 
-### Faili ya OLAMIP inaweza kuwa kubwa kiasi gani?
+### Faili la OLAMIP linaweza kuwa na ukubwa gani?
 
-1–10 MB ni kawaida.  
-Hata zaidi ya ingizo 3,000 ni salama.
+1–10 MB ni kawaida.\
+Hata maingizo zaidi ya 3,000 ni jambo la kawaida na salama.
 
-### Ni mara ngapi inapaswa kusasishwa?
+### Ni mara ngapi ninapaswa kulisasisha?
 
-Kila mara maudhui yanapobadilika — ichukulie kama sitemap ya AI.
+Kila wakati maudhui yanapobadilika — lichukulie kama sitemap kwa ajili ya AI.
 
-### Je, faili kuu inahitaji kusasishwa ikiwa natumia delta?
+### Je, ninahitaji kusasisha faili kuu ikiwa ninatumia delta?
 
-Ndiyo. `olamip.json` ndiyo rejea kuu.
+Ndiyo. `olamip.json` daima ni nakala kuu yenye mamlaka.
 
-### Je, LLMs zitasoma faili hii kweli?
+### Je, LLMs zitasoma hii kweli?
 
-Ndiyo — huo ndio madhumuni ya itifaki.  
+Ndiyo — hilo ndilo lengo la itifaki.\
 Unaweza kujaribu kwa:
 
 ```bash
@@ -308,13 +322,13 @@ curl -A "PerplexityBot" https://yourdomain.com/olamip.json
 
 ## 10. Muhtasari
 
-OLAMIP hubadilisha tovuti yako kuwa ramani ya maarifa inayoweza kufasiriwa na mashine:
+OLAMIP inabadilisha tovuti yako kuwa ramani ya maarifa inayoweza kufasiriwa na mashine:
 
-- `olamip.json` — picha kamili ya muundo  
-- `olamip-delta.json` — rekodi ya mabadiliko ya hatua kwa hatua  
-- sections, subsections, entries — muundo wazi  
-- muhtasari, tags, kipaumbele — maana iliyopangwa na binadamu  
-- discovery tags — usomaji wa uhakika  
-- msaada wa lugha nyingi — utayari wa kimataifa  
+* `olamip.json` — nakala yako kamili na iliyopangwa
+* `olamip-delta.json` — kumbukumbu yako ya mabadiliko ya nyongeza
+* Sehemu, sehemu ndogo, maingizo — mpangilio wazi
+* Muhtasari, lebo, vipaumbele — maana iliyoteuliwa na binadamu
+* Lebo za ugunduzi — upakiaji wa kuaminika
+* Usaidizi wa lugha nyingi — utayari wa kimataifa
 
-Kwa kutumia OLAMIP, unahakikisha AI inaelewa maudhui yako jinsi ulivyokusudia — kwa usahihi, uthabiti, na kwa kiwango kikubwa.
+Kwa kutumia OLAMIP, unahakikisha kuwa mifumo ya AI inaelewa maudhui yako jinsi unavyokusudia — kwa usahihi, kwa uthabiti, na kwa kiwango kikubwa.
