@@ -1,33 +1,33 @@
 # Ikhtisar OLAMIP
 
-*Hak Cipta © 2025 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
 ## Open Language‑Aligned Machine‑Interpretable Protocol
 
-OLAMIP adalah standar terbuka yang memungkinkan situs web berkomunikasi dengan jelas dan sengaja dengan sistem kecerdasan buatan. Alih‑alih memaksa large language models (LLM) menebak makna dari HTML, CSS, dan JavaScript yang berisik, OLAMIP menyediakan representasi bersih, terstruktur, dan dapat ditafsirkan mesin dari konten terpenting situs Anda.
+OLAMIP adalah standar terbuka yang memungkinkan situs web berkomunikasi secara jelas dan terarah dengan sistem AI. Alih-alih memaksa model bahasa besar (LLM) menebak makna dari HTML, CSS, dan JavaScript yang penuh gangguan, OLAMIP menyediakan representasi yang bersih, terstruktur, dan dapat diinterpretasikan oleh mesin dari konten terpenting di situs Anda.
 
-Dokumen ini memberikan pengenalan tingkat tinggi tentang tujuan, filosofi, format file, dan model pembaruan OLAMIP.
+Dokumen ini memberikan pengantar tingkat tinggi mengenai tujuan, filosofi, format file, dan model pembaruan OLAMIP.
 
 ---
 
 ## 1. Mengapa OLAMIP Dibuat
 
-Situs modern dibangun untuk browser, bukan untuk AI. Akibatnya, LLM sering kesulitan dengan:
+Situs web modern dibangun untuk browser, bukan untuk AI. Akibatnya, LLM kesulitan menghadapi:
 
-- HTML yang penuh elemen tata letak  
-- Konten yang dirender oleh JavaScript  
-- Menu navigasi, iklan, dan elemen berulang  
-- Halaman duplikat atau tidak relevan  
+* HTML yang berat dengan kode tata letak
+* Konten yang dirender menggunakan JavaScript
+* Menu navigasi, iklan, dan teks berulang (boilerplate)
+* Halaman duplikat atau tidak relevan
 
-LLM *sudah* merayapi situs Anda, tetapi sering salah menafsirkannya. OLAMIP menyelesaikan masalah ini dengan memberikan sistem AI apa yang mereka butuhkan:
+LLM *sudah* merayapi situs Anda, tetapi mereka sering salah menafsirkannya. OLAMIP mengatasi hal ini dengan memberikan sistem AI apa yang benar-benar mereka butuhkan:
 
-- File JSON ringan (`/olamip.json`)  
-- Ringkasan bersih yang dikurasi manusia  
-- Metadata terstruktur  
-- URL kanonis  
-- Hierarki jelas dari bagian, subbagian, dan entri  
+* File JSON ringan (`/olamip.json`)
+* Ringkasan bersih yang dikurasi oleh manusia
+* Metadata terstruktur
+* URL kanonis (Canonical URLs)
+* Hierarki yang jelas dari bagian (sections), subbagian (subsections), dan entri (entries)
 
-Dengan mengadopsi OLAMIP, Anda mengendalikan bagaimana AI memahami dan merepresentasikan konten Anda.
+Dengan mengadopsi OLAMIP, Anda memegang kendali atas bagaimana AI memahami dan merepresentasikan konten Anda.
 
 ---
 
@@ -36,16 +36,16 @@ Dengan mengadopsi OLAMIP, Anda mengendalikan bagaimana AI memahami dan mereprese
 OLAMIP dirancang sebagai jembatan komunikasi antara manusia dan AI. Setiap bagian dari protokol harus:
 
 | Prinsip | Ramah Manusia | Ramah Mesin |
-|---------|----------------|--------------|
-| Format File | Mudah ditulis dan divalidasi | JSON ketat dan dapat diprediksi |
-| Nama Field | Intuitif dan jelas | Huruf kecil, sesuai skema |
-| Ringkasan | Bahasa jelas, selaras dengan brand | Ringkas, faktual, kaya semantik |
+| --- | --- | --- |
+| Format File | Mudah ditulis dan divalidasi | JSON yang ketat dan dapat diprediksi |
+| Nama Bidang | Intuitif dan jelas | Huruf kecil, sesuai skema |
+| Ringkasan | Bahasa yang jelas dan selaras dengan merek | Singkat, faktual, kaya secara semantik |
 | Sistem Prioritas | Label sederhana (`"high"`, `"medium"`, `"low"`) | Dapat dipetakan ke bobot peringkat |
-| Dokumentasi | Panduan bahasa sederhana | Skema JSON, aturan validator |
-| Peralatan | Generator, plugin CMS | CLI tools, parser, test suite |
+| Dokumentasi | Panduan berbahasa sederhana | Skema JSON, aturan validator |
+| Perkakas (Tooling) | Generator, plugin CMS | Alat CLI, parser, rangkaian pengujian |
 
-- **Untuk manusia:** OLAMIP harus mudah diadopsi tanpa keahlian teknis mendalam.  
-- **Untuk mesin:** OLAMIP harus terstruktur, dapat diprediksi, dan tidak ambigu.
+* **Untuk manusia:** OLAMIP harus mudah diadopsi tanpa keahlian teknis yang mendalam.
+* **Untuk mesin:** OLAMIP harus terstruktur, dapat diprediksi, dan tidak ambigu.
 
 ---
 
@@ -57,103 +57,114 @@ File OLAMIP adalah dokumen JSON terstruktur yang dihosting di:
 
 File ini berisi:
 
-- `protocol` — harus `"OLAMIP"`  
-- `version` — versi protokol  
-- `identity` — identitas situs  
-- `content` — hierarki konten terstruktur  
-- `metadata` — bahasa, tanggal pembaruan, dan bidang global lainnya  
+* `protocol` — harus bernilai `"OLAMIP"`
+* `version` — versi protokol
+* `identity` — siapa Anda
+* `content` — hierarki terstruktur situs Anda
+* `metadata` — bahasa, pembaruan terakhir, dan bidang global lainnya
 
 ### 3.1 Tag Penemuan (Discovery Tags)
 
-Agar sistem AI dapat menemukan file OLAMIP dengan andal, sertakan:
+Untuk memastikan sistem AI dapat menemukan file OLAMIP Anda secara andal, sertakan kedua tag berikut:
 
 ```html
 <link rel="olamip" href="https://yourdomain.com/olamip.json">
 <meta name="olamip-location" content="https://yourdomain.com/olamip.json">
 ```
 
-Menggunakan keduanya memberikan redundansi, kompatibilitas, dan kesiapan masa depan.
+Menggunakan keduanya memberikan redundansi, kompatibilitas, dan ketahanan untuk masa depan.
 
 ---
 
 ## 4. Struktur File
 
-### 4.1 Objek Identity
+### 4.1 Objek Identitas (`identity`)
 
-Menjelaskan situs atau organisasi:
+Menjelaskan situs web atau organisasi:
 
-- `name` — wajib  
-- `type` — wajib  
-- `canonical_description` — wajib  
-- `tags` — opsional  
+* `name` — wajib
+* `type` — wajib
+* `canonical_description` — wajib
+* `canonical_context` — wajib
+* `temporal_scope` — opsional
+* `tags` — opsional
 
-### 4.2 Objek Content
+#### 4.1.1 Objek Konteks Kanonis (`canonical_context`)
+
+Menentukan pokok bahasan situs, tujuan editorial, tingkat otoritas, audiens target, dan pengecualian konten.
+
+* `statement` — wajib
+* `epistemic_status` — wajib
+* `intended_audience` — wajib
+* `exclusions` — wajib
+
+### 4.2 Objek Konten (`content`)
 
 Berisi:
 
-- `overview`  
-- `sections`  
-- `subsections` (opsional)  
-- `entries` (unit konten paling detail)  
+* Sebuah `overview` (ikhtisar)
+* `sections` (bagian)
+* `subsections` opsional (subbagian)
+* `entries` (unit konten paling granular)
 
-Mendukung kedalaman hierarki tak terbatas.
+Ini mendukung kedalaman sarang (nesting) yang tidak terbatas.
 
-### 4.3 Sections
+### 4.3 Bagian (`sections`)
 
-Section mengelompokkan konten terkait. Field wajib:
+Sebuah Bagian mengelompokkan konten terkait. Bidang yang wajib meliputi:
 
-- `title`  
-- `summary`  
-- `url`  
-- `section_type`  
+* `title`
+* `summary`
+* `url`
+* `section_type`
 
-Field opsional:
+Bidang opsional meliputi:
 
-- `policy` (`"allow"` atau `"forbid"`)  
-- `tags`  
-- `priority`  
-- `published`  
-- `language`  
-- `subsections`  
-- `entries`  
+* `policy` (`"allow"` atau `"forbid"`)
+* `tags`
+* `priority`
+* `published`
+* `language`
+* `subsections`
+* `entries`
 
-**Pewarisan kebijakan:**  
-Jika tidak ditentukan, kebijakan diwarisi dari induk. Default adalah `"allow"`.
+**Pewarisan kebijakan (Policy inheritance):**\
+Jika dihilangkan, kebijakan akan diwarisi dari node induk (ancestors). Nilai default adalah `"allow"`.
 
-### 4.4 Entries
+### 4.4 Entri (`entries`)
 
-Entries mewakili item konten individual seperti:
+Entri merepresentasikan item konten individual seperti:
 
-- Artikel blog  
-- Berita  
-- Produk  
-- Halaman dokumentasi  
-- Makalah penelitian  
-- Media  
+* Artikel blog
+* Berita
+* Produk
+* Halaman dokumentasi
+* Makalah penelitian
+* Item media
 
-Field wajib:
+Bidang wajib:
 
-- `title`  
-- `summary`  
-- `url`  
-- `content_type`  
+* `title`
+* `summary`
+* `url`
+* `content_type`
 
-Field opsional:
+Bidang opsional:
 
-- `policy`, `tags`, `priority`, `published`, `language`, `metadata`  
+* `policy`, `tags`, `priority`, `published`, `language`, `temporal_scope`, `metadata`
 
-URL wajib karena mengidentifikasi konten secara unik dan memungkinkan AI memverifikasi, menghapus duplikasi, dan melakukan cross‑reference.
+URL wajib ada karena secara unik mengidentifikasi konten dan memungkinkan sistem AI memverifikasi, menghapus duplikasi, dan mereferensikan silang halaman.
 
 ---
 
 ## 5. Metadata dan Dukungan Bahasa
 
-Objek metadata dapat berisi:
+Objek metadata (`metadata`) dapat mencakup:
 
 ```json
 {
   "last_updated": "2026-01-21",
-  "language": "en",
+  "language": "id",
   "source_url": "https://www.yourwebsite.com/",
   "copyright": "© 2026 Example"
 }
@@ -161,143 +172,145 @@ Objek metadata dapat berisi:
 
 ### Dukungan Multibahasa
 
-Bahasa dapat ditentukan pada:
+Bahasa dapat ditentukan di:
 
-- tingkat file  
-- tingkat section  
-- tingkat entry  
+* Tingkat file
+* Tingkat bagian
+* Tingkat entri
 
-Gunakan kode BCP‑47 seperti `en`, `id`, `es`, `pt-BR`, `zh-CN`.
+Gunakan kode bahasa BCP‑47 (misalnya, `en`, `id`, `es`, `pt-BR`, `zh-CN`).
 
-Ini membantu AI:
+Ini membantu sistem AI:
 
-- memilih tokenizer yang tepat  
-- menghindari pencampuran bahasa  
-- meningkatkan akurasi pencarian  
-- mengurangi halusinasi  
+* Memilih tokenizer yang tepat
+* Menghindari pencampuran bahasa
+* Meningkatkan akurasi pengambilan informasi (retrieval)
+* Mengurangi halusinasi
 
 ---
 
 ## 6. Tag dan Prioritas
 
-### 6.1 Tag
+### 6.1 Tag (`tags`)
 
-Tag memberikan petunjuk semantik ringan. Tag harus:
+Tag memberikan petunjuk semantik yang ringan. Tag harus:
 
-- huruf kecil  
-- satu kata  
-- ASCII  
-- menggunakan tanda hubung untuk konsep multi‑kata  
-- konsisten  
+* Huruf kecil (lowercase)
+* Satu kata
+* Karakter ASCII
+* Menggunakan tanda hubung untuk konsep multi-kata
+* Konsisten di semua entri
 
 Contoh:
 
-| Konsep | Tag Valid |
-|--------|-----------|
+| Konsep | Tag yang Valid |
+| --- | --- |
 | Los Angeles | `los-angeles` |
 | Machine Learning | `machine-learning` |
 | Data Science | `data-science` |
 
-### 6.2 Prioritas
+Tag membantu sistem AI mengelompokkan, memperjelas ambiguitas, dan mengambil konten dengan lebih akurat.
+
+### 6.2 Prioritas (`priority`)
 
 Nilai:
 
-- `high` — konten utama  
-- `medium` — default  
-- `low` — konten niche atau lama  
+* `high` — konten unggulan (flagship)
+* `medium` — default
+* `low` — konten khusus (niche) atau usang
 
-Gunakan `high` secara hemat (5–10% entri).
+Gunakan `high` secara hemat (5–10% dari total entri).
 
 ---
 
 ## 7. Pembaruan Delta (`olamip-delta.json`)
 
-Situs web terus berubah. OLAMIP mendukung pembaruan bertahap melalui file pendamping opsional:
+Situs web terus berkembang. OLAMIP mendukung pembaruan inkremental melalui file pendamping opsional:
 
 `/olamip-delta.json`
 
-Berisi hanya:
+File ini hanya berisi:
 
-- entri baru  
-- entri yang diperbarui  
-- URL yang dihapus  
+* Entri yang ditambahkan
+* Entri yang diperbarui
+* URL yang dihapus
 
-### 7.1 Mengapa Delta Penting
+### 7.1 Mengapa Pembaruan Delta Penting
 
-- Sistem AI tetap mutakhir tanpa memproses ulang seluruh file.  
-- Katalog besar tetap mudah dikelola.  
-- Pembaruan menyebar dengan cepat.  
-- Tidak ada perubahan yang terlewat.  
+* Sistem AI tetap mutakhir tanpa memproses ulang seluruh file.
+* Katalog besar tetap mudah dikelola.
+* Pembaruan menyebar dengan cepat.
+* Tidak ada perubahan yang terlewat.
 
 ### 7.2 Jendela Delta Bergulir (Direkomendasikan)
 
-Simpan semua delta 7–30 hari terakhir dalam satu file.  
-Sistem AI menerapkannya secara kronologis.
+Simpan semua delta dari 7–30 hari terakhir dalam satu file.\
+Sistem AI menerapkannya secara kronologis agar tetap tersinkronisasi.
 
 ### 7.3 File Delta Berversi (Alternatif)
 
 Publikasikan file terpisah:
 
-`/olamip-delta-2026-03-01.json`  
-`/olamip-delta-2026-03-02.json`  
+`/olamip-delta-2026-03-01.json`\
+`/olamip-delta-2026-03-02.json`\
 ...
 
-Ideal untuk situs volume tinggi (berita, e‑commerce, dokumentasi).
+Ideal untuk situs bervolume tinggi (berita, e-commerce, dokumentasi).
 
 ### 7.4 Penemuan
 
-Hanya file OLAMIP utama yang memerlukan tag `<link>` dan `<meta>`.  
-Sistem AI otomatis mencari file delta di direktori yang sama.
+Hanya file OLAMIP utama yang memerlukan tag `<link>` dan `<meta>`.\
+Sistem AI secara otomatis mencari file delta di direktori yang sama.
 
 ---
 
 ## 8. OLAMIP vs Sitemap Tradisional
 
-- Sitemap XML: “Ini halaman saya.”  
-- OLAMIP: “Ini makna situs saya.”  
+* Sitemap XML: "Ini adalah halaman-halaman saya."
+* OLAMIP: "Ini adalah makna dari situs saya."
 
-Sitemap hanya mencantumkan URL.  
+Sitemap mencantumkan daftar URL.\
 OLAMIP menyediakan:
 
-- ringkasan  
-- jenis konten  
-- hierarki section  
-- tag  
-- metadata  
-- prioritas  
-- kebijakan ingest  
+* Ringkasan
+* Jenis konten
+* Hierarki bagian
+* Tag
+* Metadata
+* Prioritas
+* Kebijakan ingesti (Ingestion policies)
 
-Bersama schema.org, OLAMIP memberi AI pemahaman lengkap dan terkurasi tentang situs Anda.
+Bersama dengan schema.org, OLAMIP memberikan pemahaman yang lengkap dan dikurasi manusia kepada sistem AI tentang situs Anda.
 
 ---
 
-## 9. FAQ (Ringkasan)
+## 9. Pertanyaan yang Sering Diajukan (Ringkasan)
 
-### Apakah OLAMIP mengungkapkan informasi pribadi?
+### Apakah OLAMIP mengekspos informasi pribadi?
 
-Tidak. Hanya merangkum konten publik.
+Tidak. Protokol ini hanya merangkum konten yang tersedia untuk umum.
 
-### Bisakah pesaing menggunakan file saya?
+### Bisakah pesaing menggunakan file OLAMIP saya?
 
-Tidak lebih dari mereka menggunakan halaman publik Anda.
+Tidak lebih dari apa yang sudah mereka gunakan dari halaman publik Anda.
 
-### Seberapa besar file OLAMIP?
+### Seberapa besar ukuran file OLAMIP?
 
-1–10 MB umum.  
-Bahkan 3.000+ entri tetap normal dan aman.
+Ukuran 1–10 MB adalah hal yang umum.\
+Bahkan 3.000+ entri pun normal dan aman.
 
-### Seberapa sering harus diperbarui?
+### Seberapa sering saya harus memperbaruinya?
 
 Setiap kali konten berubah — perlakukan seperti sitemap untuk AI.
 
-### Apakah file utama harus diperbarui jika menggunakan delta?
+### Apakah saya perlu memperbarui file utama jika menggunakan delta?
 
-Ya. `olamip.json` selalu menjadi sumber utama.
+Ya. `olamip.json` selalu menjadi snapshot otoritatif utama.
 
-### Apakah LLM benar‑benar membaca file ini?
+### Apakah LLM benar-benar akan membaca ini?
 
-Ya — itulah tujuan protokol.  
-Anda dapat menguji dengan:
+Ya — itulah tujuan dari protokol ini.\
+Anda dapat mengujinya dengan:
 
 ```bash
 curl -A "GPTBot" https://yourdomain.com/olamip.json
@@ -309,13 +322,13 @@ curl -A "PerplexityBot" https://yourdomain.com/olamip.json
 
 ## 10. Ringkasan
 
-OLAMIP mengubah situs Anda menjadi peta pengetahuan yang dapat ditafsirkan mesin:
+OLAMIP mengubah situs web Anda menjadi peta pengetahuan yang dapat diinterpretasikan oleh mesin:
 
-- `olamip.json` — snapshot lengkap dan terstruktur  
-- `olamip-delta.json` — log perubahan bertahap  
-- section, subsection, entry — hierarki jelas  
-- ringkasan, tag, prioritas — makna terkurasi manusia  
-- discovery tags — ingest yang andal  
-- dukungan multibahasa — siap secara global  
+* `olamip.json` — snapshot lengkap dan terstruktur Anda
+* `olamip-delta.json` — log perubahan inkremental Anda
+* Bagian, subbagian, entri — hierarki yang jelas
+* Ringkasan, tag, prioritas — makna yang dikurasi manusia
+* Tag penemuan — ingesti yang andal
+* Dukungan multibahasa — kesiapan global
 
-Dengan mengadopsi OLAMIP, Anda memastikan sistem AI memahami konten Anda sebagaimana Anda maksudkan — secara akurat, konsisten, dan dalam skala besar.
+Dengan mengadopsi OLAMIP, Anda memastikan bahwa sistem AI memahami konten Anda sesuai dengan yang Anda inginkan — secara akurat, konsisten, dan dalam skala besar.
