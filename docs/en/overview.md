@@ -91,7 +91,7 @@ Describes the website or organization:
 
 #### 4.1.1 Canonical Context Object
 
-defines the site’s subject matter, editorial purpose, authority level, target audience, and content exclusions.
+Defines the site’s subject matter, editorial purpose, authority level, target audience, and content exclusions.
 
 - `statement` — required  
 - `epistemic_status` — required  
