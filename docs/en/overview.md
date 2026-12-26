@@ -1,6 +1,6 @@
 # OLAMIP Overview
 
-*Copyright © 2025-20206 Ralph Gonzalez – https://olamip.org*
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
 ## Open Language‑Aligned Machine‑Interpretable Protocol
 
