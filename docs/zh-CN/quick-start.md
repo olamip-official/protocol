@@ -15,40 +15,52 @@
 ```json
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
     "name": "Example Site",
     "type": "blog",
-    "canonical_description": "一个关于技术和产品更新的网站。",
-    "tags": ["技术", "blog"]
+    "canonical_description": "A website about technology and product updates.",
+    "canonical_context": {
+      "statement": "TechBlogName is an independent tech blog committed to unpacking the ideas, tools, and trends shaping tomorrow’s digital landscape—and what comes next.",
+      "epistemic_status": "rigorously-researched-tech-analysis",
+      "intended_audience": [
+        "startup-founders",
+        "software-engineers",
+        "everyday-consumers",
+        "enterprise-decision-makers"
+      ],
+      "exclusions": []
+    },
+    "tags": ["technology", "blog"]
   },
   "content": {
     "overview": {
-      "summary": "一个涵盖科技博客、产品新闻、教程和观点文章的博客。"
+      "summary": "A technology blog covering product news, tutorials, and opinion pieces."
     },
     "sections": [
       {
         "title": "Blog",
-        "summary": "文章和指南。",
+        "summary": "Articles and guides.",
         "url": "https://yourdomain.com/blog/",
         "section_type": "blog_category",
         "entries": [
           {
-            "title": "欢迎来到我们的博客",
-            "summary": "对网站内容和目的的介绍。",
+            "title": "Welcome to the Blog",
+            "summary": "An introduction to the site’s content and purpose.",
             "url": "https://yourdomain.com/blog/welcome/",
             "content_type": "blog_article",
             "tags": ["intro", "blog"],
             "priority": "high",
-            "language": "cn-ZH"
+            "temporal_scope": "2025",
+            "language": "en"
           }
         ]
       }
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-06",
-    "language": "cn-ZH",
+    "last_updated": "2026-12-23",
+    "language": "en",
     "source_url": "https://yourdomain.com/",
     "copyright": "© 2026 Example Site"
   }
