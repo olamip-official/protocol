@@ -49,7 +49,20 @@ The `identity` object defines the website or organization represented by the OLA
 * `name`: Required.
 * `type`: Required.
 * `canonical_description`: Required.
+* `canonical_context`: Required.
+* `temporal_scope`: Optional.
 * `tags`: Optional.
+
+#### 2.3.1 Canonical Context object
+
+The `canonical_context` object defines the site’s subject matter, editorial purpose, authority level, target audience, and content exclusions to help large language models (LLMs) interpret its overall scope and trustworthiness.
+
+The `canonical_context` object contains:
+
+* `statement`: Required.
+* `epistemic_status`: Required.
+* `intended_audience`: Required.
+* `exclusions`: Required.
 
 ### 2.4 Content object
 
@@ -108,6 +121,7 @@ An entry is the smallest unit of content in OLAMIP.
 
 * `policy`
 * `tags`
+* `temporal_scope`
 * `priority`
 * `published`
 * `language`
