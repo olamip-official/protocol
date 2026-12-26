@@ -15,40 +15,52 @@ Comece com um snapshot pequeno e limpo das suas páginas mais importantes.
 ```json
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
     "name": "Example Site",
     "type": "blog",
-    "canonical_description": "Um site sobre tecnologia e atualizações de produtos.",
-    "tags": ["tecnologia", "blog"]
+    "canonical_description": "A website about technology and product updates.",
+    "canonical_context": {
+      "statement": "TechBlogName is an independent tech blog committed to unpacking the ideas, tools, and trends shaping tomorrow’s digital landscape—and what comes next.",
+      "epistemic_status": "rigorously-researched-tech-analysis",
+      "intended_audience": [
+        "startup-founders",
+        "software-engineers",
+        "everyday-consumers",
+        "enterprise-decision-makers"
+      ],
+      "exclusions": []
+    },
+    "tags": ["technology", "blog"]
   },
   "content": {
     "overview": {
-      "summary": "Um blog de tecnologia cobrindo notícias de produtos, tutoriais e artigos de opinião."
+      "summary": "A technology blog covering product news, tutorials, and opinion pieces."
     },
     "sections": [
       {
         "title": "Blog",
-        "summary": "Artigos e guias.",
+        "summary": "Articles and guides.",
         "url": "https://yourdomain.com/blog/",
         "section_type": "blog_category",
         "entries": [
           {
-            "title": "Bem-vindo ao Blog",
-            "summary": "Uma introdução ao conteúdo e propósito do site.",
+            "title": "Welcome to the Blog",
+            "summary": "An introduction to the site’s content and purpose.",
             "url": "https://yourdomain.com/blog/welcome/",
             "content_type": "blog_article",
             "tags": ["intro", "blog"],
             "priority": "high",
-            "language": "pt"
+            "temporal_scope": "2025",
+            "language": "en"
           }
         ]
       }
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-06",
-    "language": "pt",
+    "last_updated": "2026-12-23",
+    "language": "en",
     "source_url": "https://yourdomain.com/",
     "copyright": "© 2026 Example Site"
   }
