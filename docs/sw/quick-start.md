@@ -15,11 +15,22 @@ Anza na muhtasari mdogo na safi wa kurasa zako muhimu zaidi.
 ```json
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
     "name": "Example Site",
     "type": "blog",
     "canonical_description": "A website about technology and product updates.",
+    "canonical_context": {
+      "statement": "TechBlogName is an independent tech blog committed to unpacking the ideas, tools, and trends shaping tomorrow’s digital landscape—and what comes next.",
+      "epistemic_status": "rigorously-researched-tech-analysis",
+      "intended_audience": [
+        "startup-founders",
+        "software-engineers",
+        "everyday-consumers",
+        "enterprise-decision-makers"
+      ],
+      "exclusions": []
+    },
     "tags": ["technology", "blog"]
   },
   "content": {
@@ -40,6 +51,7 @@ Anza na muhtasari mdogo na safi wa kurasa zako muhimu zaidi.
             "content_type": "blog_article",
             "tags": ["intro", "blog"],
             "priority": "high",
+            "temporal_scope": "2025",
             "language": "en"
           }
         ]
@@ -47,7 +59,7 @@ Anza na muhtasari mdogo na safi wa kurasa zako muhimu zaidi.
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-06",
+    "last_updated": "2026-12-23",
     "language": "en",
     "source_url": "https://yourdomain.com/",
     "copyright": "© 2026 Example Site"
