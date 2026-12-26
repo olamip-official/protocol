@@ -1,323 +1,617 @@
----
-title: "Integración Arquitectónica de los Protocolos MCP y OLAMIP para la Entrega de Contenido Web Preparado para IA"
-description: "Guía técnica completa para webmasters y desarrolladores que implementan OLAMIP y MCP para ofrecer contenido web interpretable por sistemas de IA."
-tags:
-  - MCP
-  - OLAMIP
-  - OLAMIP-DELTA
-  - web preparada para IA
-  - datos estructurados
-  - web semántica
-  - RAG
-  - grounding LLM
----
-
 # Integración Arquitectónica de los Protocolos MCP y OLAMIP para la Entrega de Contenido Web Preparado para IA
 
-## Tabla de Contenidos
-- [Introducción](#introducción)
-- [1. Visión Conceptual](#1-visión-conceptual)
-- [2. Diagrama de Arquitectura de Alto Nivel](#2-diagrama-de-arquitectura-de-alto-nivel)
-- [3. OLAMIP: Capa de Instantánea Semántica](#3-olamip-capa-de-instantánea-semántica)
-  - [3.1 Objetos Principales](#31-objetos-principales)
-  - [3.2 Por Qué OLAMIP es Importante](#32-por-qué-olamip-es-importante)
-- [4. OLAMIP‑DELTA: Capa de Actualización Incremental](#4-olamip-delta-capa-de-actualización-incremental)
-  - [4.1 Operaciones Delta](#41-operaciones-delta)
-  - [4.2 Estructura Delta](#42-estructura-delta)
-  - [4.3 Ventana Rodante vs Deltas Versionados](#43-ventana-rodante-vs-deltas-versionados)
-  - [4.4 Reglas de Identidad](#44-reglas-de-identidad)
-- [5. MCP: Capa de Recuperación e Integración](#5-mcp-capa-de-recuperación-e-integración)
-  - [5.1 Por Qué MCP es Necesario](#51-por-qué-mcp-es-necesario)
-  - [5.2 Arquitectura de Herramientas MCP](#52-arquitectura-de-herramientas-mcp)
-  - [5.3 Implementación de un Servidor MCP para OLAMIP](#53-implementación-de-un-servidor-mcp-para-olamip)
-    - [5.3.1 Flujo General de Implementación](#531-flujo-general-de-implementación)
-    - [5.3.2 Diagrama de Arquitectura: Cómo Interactúan las Herramientas MCP con OLAMIP](#532-diagrama-de-arquitectura-cómo-interactúan-las-herramientas-mcp-con-olamip)
-    - [5.3.3 Guía de Implementación Paso a Paso](#533-guía-de-implementación-paso-a-paso)
-    - [5.3.4 Por Qué Esta Arquitectura Importa](#534-por-qué-esta-arquitectura-importa)
-- [6. Flujo Combinado: Cómo Usan MCP + OLAMIP los Sistemas de IA](#6-flujo-combinado-cómo-usan-mcp--olamip-los-sistemas-de-ia)
-- [7. Diagrama de Extremo a Extremo](#7-diagrama-de-extremo-a-extremo)
-- [8. Mejores Prácticas para Webmasters](#8-mejores-prácticas-para-webmasters)
-- [9. Conclusión](#9-conclusión)
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
+
+## 1. Introducción
+
+Los sistemas modernos de IA se benefician de una entrega de contenido estructurada y legible por máquina, en lugar de depender únicamente del rastreo ciego, el raspado heurístico (scraping) o la interpretación ad hoc de HTML. En esta arquitectura, **OLAMIP** y **MCP** trabajan juntos para proporcionar un flujo de contenido (pipeline) más determinista.
+
+* **OLAMIP / OLAMIP-DELTA:** Una representación semántica y jerárquica del contenido del sitio web, junto con actualizaciones incrementales.
+* **MCP (Model Context Protocol):** Un protocolo estandarizado para exponer herramientas, recursos e instrucciones (prompts) a clientes de IA a través de interfaces estructuradas.
+
+Juntos, admiten un flujo de alta señal:
+
+`Website → OLAMIP → OLAMIP-DELTA → MCP tools/resources → AI agents / RAG pipelines`
+
+Esta guía describe cómo implementar esa arquitectura de una manera que se alinee con la semántica de OLAMIP y el papel actual de MCP como protocolo de integración.
 
 ---
 
-# Introducción
+## 2. OLAMIP: La Capa de Instantánea Semántica
 
-Este documento describe cómo el Model Context Protocol (MCP) y OLAMIP / OLAMIP‑DELTA trabajan juntos para formar una arquitectura unificada de entrega de contenido interpretable por máquinas para sistemas de IA. Está dirigido a webmasters avanzados, SEOs técnicos y desarrolladores responsables de plataformas de contenido a gran escala, sistemas de documentación y arquitecturas web empresariales.
+OLAMIP (`olamip.json`) es la representación autorizada e interpretable por máquina de la estructura de contenido y los metadatos de un sitio web. Está diseñado para proporcionar una capa semántica estable que los sistemas de IA pueden utilizar para la ingesta, navegación y fundamentación (grounding).
 
----
+### 2.1 Descubrimiento de archivos
 
-# 1. Visión Conceptual
+Los editores deben exponer OLAMIP utilizando señales de descubrimiento duales:
 
-MCP y OLAMIP cumplen roles complementarios:
-
-- **OLAMIP** proporciona una representación semántica estructurada de la jerarquía de contenido del sitio, resúmenes, metadatos y políticas de ingesta.  
-- **OLAMIP‑DELTA** ofrece actualizaciones incrementales para mantener sincronizados a los sistemas de IA sin reprocesar todo el sitio.  
-- **MCP** proporciona el protocolo de ejecución mediante el cual los agentes de IA solicitan y consumen datos OLAMIP de forma estandarizada y agnóstica a herramientas.
-
-Pipeline:
-
-```
-Sitio Web → OLAMIP → OLAMIP‑DELTA → Herramientas MCP → Sistemas de IA / RAG
+```html
+<link rel="olamip" href="https://yourdomain.com/olamip.json">
+<meta name="olamip-location" content="https://yourdomain.com/olamip.json">
 ```
 
----
+Estas señales facilitan que los rastreadores, validadores y sistemas de IA descubran el archivo de manera consistente.
 
-# 2. Diagrama de Arquitectura de Alto Nivel
+### 2.2 Estructura principal del archivo
 
-```
-                   ┌──────────────────────────┐
-                   │        Sitio Web         │
-                   │  HTML • Metadatos • SEO  │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │         OLAMIP           │
-                   │  Instantánea semántica   │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │      OLAMIP‑DELTA        │
-                   │ Registros de cambios     │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │           MCP            │
-                   │ Herramientas • IO        │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │ Sistemas de IA / RAG     │
-                   └──────────────────────────┘
-```
+Un archivo OLAMIP es un documento JSON UTF-8 válido con:
 
----
+* `protocol`: Debe ser `"OLAMIP"`.
+* `version`: Versión del protocolo, como `"1.0.0"`.
+* `identity`: Identidad del sitio u organización.
+* `content`: Descripción general, secciones, subsecciones y entradas.
+* `metadata`: Metadatos a nivel de archivo, como el idioma y la fecha de actualización.
 
-# 3. OLAMIP: Capa de Instantánea Semántica
+### 2.3 Objeto de identidad (`identity`)
 
-OLAMIP (`olamip.json`) es la representación autoritativa y legible por máquinas del sitio. Proporciona:
+El objeto `identity` define el sitio web o la organización representada por el archivo OLAMIP.
 
-- Metadatos de identidad  
-- Estructura jerárquica del contenido  
-- Resúmenes optimizados para LLMs  
-- URLs canónicas  
-- Etiquetas, idiomas y prioridades  
-- Políticas de ingesta  
+* `name`: Obligatorio.
+* `type`: Obligatorio.
+* `canonical_description`: Obligatorio.
+* `canonical_context`: Obligatorio.
+* `temporal_scope`: Opcional.
+* `tags`: Opcional.
 
-## 3.1 Objetos Principales
+#### 2.3.1 Objeto de contexto canónico (`canonical_context`)
 
-| Objeto     | Propósito                                      |
-|------------|------------------------------------------------|
-| Identity   | Describe el sitio como entidad.                |
-| Section    | Agrupa contenido relacionado.                  |
-| Subsection | Agrupación anidada sin límite de profundidad.  |
-| Entry      | Elemento de contenido final (página, producto).|
+El objeto `canonical_context` define la temática del sitio, el propósito editorial, el nivel de autoridad, la audiencia objetivo y las exclusiones de contenido para ayudar a los modelos de lenguaje grandes (LLM) a interpretar su alcance general y confiabilidad.
 
-## 3.2 Por Qué OLAMIP es Importante
+El objeto `canonical_context` contiene:
 
-- Elimina ambigüedad  
-- Proporciona resúmenes estructurados  
-- Permite priorización consciente para IA  
-- Soporta multilingüismo  
-- Control explícito de ingesta  
+* `statement`: Obligatorio.
+* `epistemic_status`: Obligatorio.
+* `intended_audience`: Obligatorio.
+* `exclusions`: Obligatorio.
 
----
+### 2.4 Objeto de contenido (`content`)
 
-# 4. OLAMIP‑DELTA: Capa de Actualización Incremental
+El objeto `content` contiene:
 
-OLAMIP‑DELTA (`olamip-delta.json`) ofrece actualizaciones diarias o continuas.
+* `overview`
+* `sections`
+* `subsections` anidadas
+* `entries` hoja (leaf entries)
 
-## 4.1 Operaciones Delta
+Esto admite jerarquías de múltiples niveles.
 
-| Operación | Significado                         |
-|-----------|--------------------------------------|
-| added     | Nuevas entradas o secciones.         |
-| updated   | Actualizaciones parciales o totales. |
-| removed   | Eliminaciones por URL canónica.      |
+### 2.5 Objeto de sección (`Section`)
 
-## 4.2 Estructura Delta
+Una sección representa una agrupación principal de contenido, como una categoría de blog, categoría de documentación, colección de productos o grupo de proyectos.
+
+**Campos obligatorios:**
+
+* `title`
+* `summary`
+* `url`
+* `section_type`
+* `entries`
+
+**Campos opcionales:**
+
+* `policy`
+* `tags`
+* `priority`
+* `published`
+* `subsections`
+* `language`
+
+**Los valores permitidos para `section_type` incluyen:**
+
+* `blog_category`
+* `news_section`
+* `product_collection`
+* `doc_category`
+* `research_category`
+* `project_group`
+* `content_section`
+
+### 2.6 Objeto de entrada (`Entry`)
+
+Una entrada es la unidad más pequeña de contenido en OLAMIP.
+
+**Campos obligatorios:**
+
+* `title`
+* `summary`
+* `url`
+* `content_type`
+
+**Campos opcionales:**
+
+* `policy`
+* `tags`
+* `temporal_scope`
+* `priority`
+* `published`
+* `language`
+* `metadata`
+
+**Los valores permitidos para `content_type` incluyen:**
+
+* `page`
+* `landing_page`
+* `legal_page`
+* `blog_article`
+* `news_article`
+* `product`
+* `service`
+* `doc_page`
+* `research_paper`
+* `dataset`
+* `project`
+* `media_item`
+* `resource`
+
+### 2.7 Reglas de URL
+
+El campo `url` es el identificador canónico para cada sección o entrada.
+
+* Debe ser absoluta.
+* Debe ser estable.
+* Debe utilizarse para la deduplicación y recuperación.
+* Debe apuntar a la ubicación real del contenido.
+
+### 2.8 Herencia de políticas (`policy`)
+
+El campo `policy` controla si los sistemas de IA pueden ingerir una sección, subsección o entrada.
+
+* **Valores válidos:** `allow`, `forbid`
+* **Comportamiento predeterminado:** si no se establece ninguna política en ninguna parte de la cadena de ancestros, la política efectiva es `allow`.
+* Las políticas se heredan hacia abajo a través de la jerarquía.
+* `forbid` es una prohibición estricta de ingesta.
+* `allow` permite la ingesta del nodo representado.
+
+### 2.9 Arreglos y campos de valores múltiples
+
+Cualquier campo que contenga múltiples valores debe representarse como un arreglo JSON.
+
+**Ejemplos incluyen:**
+
+* `tags`
+* listas personalizadas dentro de `metadata`
+
+**Reglas de arreglos:**
+
+* Use corchetes (`[]`).
+* Use valores separados por comas.
+* Cada elemento debe ser una cadena de texto independiente.
+* Conserve el orden cuando el orden tenga significado semántico.
+
+### 2.10 Objeto de metadatos (`metadata`)
+
+El objeto `metadata` a nivel de archivo puede almacenar atributos como:
+
+* `last_updated`
+* `language`
+* `source_url`
+* `copyright`
+
+**Ejemplo:**
 
 ```json
 {
-  "date": "YYYY-MM-DD",
-  "added": [...],
-  "updated": [...],
-  "removed": [...]
+  "metadata": {
+    "last_updated": "2026-01-21",
+    "language": "en",
+    "source_url": "https://www.yourwebsite.com/",
+    "copyright": "© year Copyright Holder"
+  }
 }
 ```
 
-## 4.3 Ventana Rodante vs Deltas Versionados
+### 2.11 Soporte multilingüe
 
-| Modo            | Descripción                                | Ideal Para             |
-|-----------------|---------------------------------------------|------------------------|
-| Ventana Rodante | Un archivo con los últimos N días.          | La mayoría de sitios.  |
-| Versionado      | Un archivo por día.                         | Publicadores masivos.  |
+El idioma se puede definir a nivel de archivo, sección o entrada.
 
-## 4.4 Reglas de Identidad
+Use códigos **BCP-47** como:
 
-- Las URLs son identificadores canónicos  
-- Cambios de URL requieren remove‑then‑add  
-- Eliminar una sección elimina sus descendientes  
+* `en`
+* `es`
+* `fr`
+* `de`
+* `pt-BR`
+* `zh-CN`
+* `ar`
 
----
+**Directrices:**
 
-# 5. MCP: Capa de Recuperación e Integración
+* Haga coincidir las etiquetas con el idioma de la entrada, a menos que el concepto esté estandarizado globalmente.
+* Evite mezclar idiomas en una sola etiqueta.
+* Utilice los metadatos de idioma para mejorar la recuperación, la traducción y el razonamiento interlingüe.
 
-MCP permite que los sistemas de IA soliciten y consuman datos OLAMIP.
+### 2.12 Etiquetas (`tags`)
 
-## 5.1 Por Qué MCP es Necesario
+Las etiquetas proporcionan señales semánticas compactas que ayudan a los sistemas de IA a agrupar contenido relacionado, desambiguar temas similares y mejorar la precisión de la recuperación.
 
-Sin MCP, los sistemas de IA deben:
+**Reglas:**
 
-- Rastrear el sitio  
-- Parsear HTML  
-- Inferir estructura  
-- Adivinar significado  
+* Minúsculas (Lowercase).
+* Formato de un solo token.
+* Solo caracteres ASCII.
+* Se permiten guiones (`-`) para conceptos de varias palabras.
+* Sin espacios.
+* Sin signos de puntuación excepto guiones.
+* Sin `camelCase`.
+* Sin `snake_case`.
 
-Con MCP, pueden:
+**Mejores prácticas:**
 
-- Solicitar `olamip.json`  
-- Solicitar `olamip-delta.json`  
-- Pedir secciones o entradas específicas  
-- Obtener actualizaciones bajo demanda  
-- Integrar OLAMIP en RAG de forma determinista  
+* Use de 3 a 7 etiquetas por entrada como rango típico.
+* Prefiera conceptos estables y específicos del dominio.
+* Evite duplicar información de la jerarquía.
+* Evite el exceso de etiquetas.
+* Trate las etiquetas como metadatos, no como palabras clave de marketing.
 
----
+**Antipatrones:**
 
-# 5.2 Arquitectura de Herramientas MCP
+* Espacios.
+* Guiones bajos (`_`).
+* CamelCase.
+* Concatenación.
+* Exceso de etiquetas.
+* Etiquetas que duplican títulos.
+* Etiquetas que se duplican entre sí.
 
-MCP **no define herramientas nativas para OLAMIP**.  
-Cada servidor MCP implementa sus propias herramientas, en cualquier lenguaje.
+### 2.13 Prioridad (`priority`)
 
-Los siguientes nombres son **ejemplos propuestos**, no estándares:
+El campo `priority` es una señal categórica de importancia.
 
-- `get_olamip_snapshot`  
-- `get_olamip_delta`  
-- `resolve_url`  
-- `list_sections`  
-- `get_entry`  
+**Valores permitidos:**
 
-Son autoexplicativos para que un LLM pueda elegirlos correctamente.
+* `high`
+* `medium`
+* `low`
 
----
+**Guía:**
 
-# 5.3 Implementación de un Servidor MCP para OLAMIP
+* `high` para contenido insignia o crítico para la misión.
+* `medium` como valor predeterminado para la mayoría del contenido.
+* `low` para contenido de nicho, desactualizado o heredado.
+* Mantenga `high` poco frecuente para que la señal siga siendo significativa.
 
-Guía práctica para desarrolladores.
+### 2.14 Reglas de validación
 
-## 5.3.1 Flujo General de Implementación
+Los archivos OLAMIP deben ser JSON válido y seguir reglas estructurales estrictas.
 
-```
-Definir herramientas → Implementar funciones → Registrar herramientas → Desplegar servidor MCP → El agente de IA las descubre
-```
+* Los campos obligatorios deben estar presentes.
+* Las URL deben ser canónicas y absolutas.
+* Los resúmenes deben ser concisos, idealmente de menos de 500 caracteres.
+* Las subsecciones deben seguir el esquema de `Section`.
+* Los analizadores pueden ignorar campos desconocidos para compatibilidad futura, mientras que los editores deben validar contra el esquema más reciente.
 
-## 5.3.2 Diagrama de Arquitectura: Cómo Interactúan las Herramientas MCP con OLAMIP
+### 2.15 Alineación semántica
 
-```
-                 ┌──────────────────────────┐
-                 │      Servidor MCP        │
-                 │ (Implementación propia)  │
-                 └─────────────┬────────────┘
-                               │
-     ┌─────────────────────────┼─────────────────────────┐
-     │                         │                         │
-     ▼                         ▼                         ▼
-┌──────────────┐       ┌──────────────┐         ┌────────────────┐
-│ get_olamip_  │       │ get_olamip_  │         │ resolve_url    │
-│ snapshot     │       │ delta        │         │ (HTML completo)│
-└──────┬───────┘       └──────┬───────┘         └──────┬─────────┘
-       │                      │                        │
-       ▼                      ▼                        ▼
- [olamip.json]       [olamip-delta.json]        [HTML del sitio]
-       │                      │                        │
-       └──────────────┬──────┴──────────────┬─────────┘
-                      ▼                     ▼
-             ┌────────────────────────────────────┐
-             │ Agente de IA / RAG                 │
-             └────────────────────────────────────┘
-```
+OLAMIP complementa a `schema.org` y JSON-LD.
 
-## 5.3.3 Guía de Implementación Paso a Paso
-
-### Paso 1 — Definir herramientas
-
-### Paso 2 — Implementar funciones
-
-### Paso 3 — Registrar herramientas
-
-### Paso 4 — Desplegar el servidor MCP
-
-### Paso 5 — El agente descubre las herramientas
-
-## 5.3.4 Por Qué Esta Arquitectura Importa
-
-OLAMIP elimina la necesidad de rastreo para **descubrir** y **comprender** el contenido.  
-MCP permite recuperar HTML completo solo cuando es necesario.
-
-En la práctica:
-
-- No hay rastreo ciego  
-- No hay scraping para entender significado  
-- No hay adivinanzas  
-- No hay URLs inventadas  
-- Recuperación completa opcional  
-
-**Esta distinción garantiza que los sistemas de IA comprendan el sitio con precisión y accedan al contenido completo cuando sea necesario. En otras palabras, esta es la base de una web preparada para IA.**
+* `schema.org` describe *qué* es una página.
+* OLAMIP explica *por qué* es importante y *cómo* deben interpretarla los LLM.
+* Usar ambos proporciona una capa de datos estructurados más sólida para los sistemas de IA.
 
 ---
 
-# 6. Flujo Combinado: Cómo Usan MCP + OLAMIP los Sistemas de IA
+## 3. OLAMIP-DELTA: La Capa de Actualización Incremental
 
-### Sincronización inicial  
-### Sincronización incremental  
-### Recuperación de contenido  
-### Integración RAG  
-### Actualizaciones continuas  
+OLAMIP-DELTA (`olamip-delta.json`) es un archivo complementario opcional que contiene solo los cambios desde la última actualización. Permite que los sistemas de IA actualicen su índice sin reprocesar la instantánea completa de OLAMIP.
 
----
+### 3.1 Propósito de los deltas
 
-# 7. Diagrama de Extremo a Extremo
+Los archivos delta ayudan a los sistemas de IA a mantenerse sincronizados con los cambios en vivo del sitio web, tales como:
 
-```
-[HTML del sitio]
-      │
-      ▼
-[Instantánea OLAMIP]
-      │
-      ▼
-[Actualizaciones OLAMIP‑DELTA]
-      │
-      ▼
-[Herramientas MCP]
-      │
-      ▼
-[Índice / Vector Store]
-      │
-      ▼
-[RAG / LLM]
+* Páginas nuevas.
+* Páginas revisadas.
+* Páginas retiradas.
+* Nuevas secciones o subsecciones.
+* Cambios estructurales en la jerarquía.
+
+### 3.2 Operaciones delta
+
+**Operaciones admitidas:**
+
+* `added`
+* `updated`
+* `removed`
+
+**Reglas:**
+
+* Los elementos `added` son objetos OLAMIP completos para el tipo afectado.
+* Los elementos `updated` pueden ser parciales o completos.
+* Los elementos `removed` contienen solo `url`.
+* `url` debe ser canónica y absoluta.
+* Ninguna URL debe aparecer más de una vez en el mismo objeto delta.
+
+### 3.3 Estructura delta
+
+Un objeto delta uniforme debe incluir los tres arreglos, incluso cuando estén vacíos:
+
+```json
+{
+  "date": "2026-03-02",
+  "added": [],
+  "updated": [],
+  "removed": []
+}
 ```
 
+### 3.4 Reglas a nivel de archivo
+
+Para los archivos OLAMIP-DELTA:
+
+* `protocol` debe ser `"OLAMIP-DELTA"`.
+* `version` debe seguir el esquema de versiones documentado.
+* `window_days`, si está presente, debe ser un número entero positivo.
+* `deltas` no debe estar vacío.
+* Cada objeto delta debe incluir una fecha ISO 8601.
+* Los objetos delta deben ordenarse en orden cronológico ascendente.
+
+### 3.5 Ventana móvil (Rolling window)
+
+Una ventana móvil conserva los cambios recientes durante un período definido, comúnmente de 7 a 30 días.
+
+**Por qué ayuda:**
+
+* Reduce el riesgo de actualizaciones perdidas.
+* Hace que la ingesta retrasada sea más segura.
+* Evita que los archivos delta crezcan sin límite.
+
+**Guía típica:**
+
+* Actualizaciones diarias: 7 días.
+* Actualizaciones semanales: 14–30 días.
+* Actualizaciones mensuales: 30–60 días.
+* Sitios de alto volumen: al menos 30 días.
+
+### 3.6 Archivos delta versionados
+
+Los deltas versionados almacenan un día por archivo en lugar de una ventana móvil.
+
+**Ejemplo:**
+
+* `olamip-delta-2026-03-01.json`
+* `olamip-delta-2026-03-02.json`
+* `olamip-delta-2026-03-03.json`
+
+Esto puede funcionar bien para:
+
+* Sitios de noticias.
+* Catálogos grandes.
+* Documentación actualizada con frecuencia.
+
+### 3.7 Descubrimiento
+
+En el modelo OLAMIP, `olamip.json` se descubre primero a través de las etiquetas de descubrimiento estándar, y `olamip-delta.json` se puede encontrar en el mismo directorio o mediante una convención de nomenclatura acordada.
+
+Un enfoque de implementación seguro es:
+
+1. Descubrir `olamip.json` primero.
+2. Revisar el mismo directorio en busca de archivos delta.
+3. Aplicar deltas móviles o versionados según la estrategia de empaquetado elegida por el sitio.
+
+### 3.8 Relación con la instantánea base
+
+* `olamip.json` es la instantánea completa autorizada.
+* `olamip-delta.json` es el registro de cambios incrementales.
+* Los deltas no reemplazan a la instantánea completa.
+
+### 3.9 Deltas de sección y subsección
+
+El protocolo delta se aplica tanto a secciones y subsecciones como a entradas.
+
+**Ejemplos:**
+
+* `added` para nuevas secciones o subsecciones.
+* `updated` para secciones o subsecciones renombradas o revisadas.
+* `removed` para secciones o subsecciones retiradas.
+
+**Para adiciones a nivel de sección:**
+
+* Incluya un objeto de sección completo.
+* Use una URL absoluta canónica.
+* Use el `section_type` correcto.
+
+**Para actualizaciones:**
+
+* Incluya `url`.
+* Incluya solo los campos modificados o el objeto completo.
+
+**Para eliminaciones:**
+
+* Incluya solo `url`.
+
+### 3.10 Mejores prácticas
+
+* Vincule la generación de deltas a eventos del CMS o de despliegue.
+* Actualice los deltas cada vez que cambie el contenido.
+* Mantenga las marcas de tiempo precisas.
+* Conserve un `olamip.json` completo y actualizado.
+* Use URL canónicas estables.
+
 ---
 
-# 8. Mejores Prácticas para Webmasters
+## 4. MCP: La Capa de Integración de Agentes
 
-- Mantener `olamip.json` limpio y validado  
-- Automatizar generación de deltas  
-- Resúmenes < 500 caracteres  
-- URLs canónicas consistentes  
-- Prioridad “alta” solo para 5–10% del contenido  
-- Códigos BCP‑47  
-- Etiquetas normalizadas  
+MCP es un protocolo estandarizado para exponer herramientas, recursos e instrucciones (prompts) a clientes de IA. Es más amplio que la recuperación de datos, pero aún debe describirse como un protocolo de integración en lugar de un entorno de ejecución de agentes de propósito general.
+
+MCP admite comúnmente:
+
+* Descubrimiento de capacidades (Capability discovery).
+* Esquemas de herramientas estructurados.
+* Salidas estructuradas.
+* Interacción de solicitud/respuesta a nivel de transporte.
+* Transmisión (streaming) o actualizaciones de progreso compatibles con el transporte cuando corresponda.
+* Recursos e instrucciones junto con las herramientas.
+
+Las fuentes recientes de MCP también apuntan a una dirección más sin estado (stateless) en la revisión `2026-07-28`, con las sesiones y la inicialización eliminadas del núcleo del protocolo.
 
 ---
 
-# 9. Conclusión
+## 5. Arquitectura de Herramientas MCP para OLAMIP
 
-MCP y OLAMIP crean una arquitectura de entrega de contenido optimizada para IA.  
-OLAMIP aporta estructura semántica; OLAMIP‑DELTA, actualizaciones; MCP, la interfaz de ejecución.  
-El resultado: sistemas de IA que entienden, indexan y recuperan contenido con precisión sin rastreo ni suposiciones.
+### 5.1 Conjunto de herramientas recomendado
 
+| Herramienta | Propósito |
+| :--- | :--- |
+| `get_olamip_snapshot` | Recuperar una instantánea completa o una instantánea parcial compatible. |
+| `get_partial_snapshot` | Recuperar secciones, entradas o metadatos específicos. |
+| `get_olamip_delta` | Recuperar el archivo delta más reciente. |
+| `get_delta_since` | Recuperar actualizaciones desde una marca de tiempo determinada. |
+| `list_sections` | Enumerar la jerarquía de OLAMIP. |
+| `get_entry` | Recuperar una entrada por su URL canónica. |
+| `resolve_url` | Obtener el HTML o el documento canónico para fundamentación (grounding). |
+| `get_metadata_only` | Devolver metadatos de ingesta ligeros. |
+| `subscribe_deltas` | Flujo de trabajo de actualización personalizado opcional implementado por el servidor. |
+
+### 5.2 Requisitos del esquema de herramientas
+
+Cada herramienta debe definir:
+
+* Esquema de entrada (Input schema).
+* Esquema de salida (Output schema).
+* Esquema de error (Error schema).
+* Versión del esquema (Schema version).
+* Soporte de transmisión (streaming), si corresponde.
+
+### 5.3 Descubrimiento de capacidades
+
+Describa el manejo de capacidades de MCP como descubrimiento y selección de características.
+
+Un cliente puede preguntar si el servidor admite:
+
+* Transmisión (streaming) o notificaciones de progreso.
+* Recuperación de instantáneas parciales.
+* Recuperación delta por marca de tiempo.
+* Versiones específicas del esquema.
+
+El servidor debe exponer únicamente las capacidades que realmente admite.
+
+---
+
+## 6. Implementación de un Servidor MCP para OLAMIP
+
+### 6.1 Ciclo de vida de implementación
+
+1. Definir herramientas.
+2. Implementar controladores (handlers).
+3. Declarar esquemas y capacidades admitidas.
+4. Registrar herramientas en el servidor.
+5. Desplegar el servidor MCP.
+6. Permitir que el cliente se conecte.
+7. Permitir que el cliente descubra capacidades.
+8. Exponer las herramientas para su uso.
+
+### 6.2 Responsabilidades del controlador
+
+Cada controlador debe:
+
+* Validar la entrada.
+* Devolver salidas validadas por esquema.
+* Proporcionar errores estructurados.
+* Respetar los indicadores de capacidades admitidas.
+* Admitir la recuperación parcial cuando se solicite.
+* Admitir la transmisión (streaming) solo cuando el transporte y la implementación del servidor lo permitan.
+
+### 6.3 Opciones de despliegue
+
+Posibles destinos de despliegue:
+
+* Máquina virtual en la nube (Cloud VM).
+* Microservicio en contenedor.
+* Backend de CMS.
+* Servicio de red corporativa.
+* Integración en el borde (Edge-side integration).
+
+Siempre que el cliente pueda alcanzar el servidor y el transporte elegido sea compatible, las herramientas pueden descubrirse y utilizarse.
+
+---
+
+## 7. Cómo Usan los Sistemas de IA MCP + OLAMIP
+
+### 7.1 Sincronización inicial
+
+1. El cliente descubre las capacidades admitidas.
+2. Recupera una instantánea completa o parcial de OLAMIP.
+3. Construye un índice semántico local.
+4. Almacena en caché la instantánea para su uso posterior.
+
+### 7.2 Sincronización incremental
+
+1. El cliente recupera los deltas desde la última marca de tiempo conocida, si es compatible.
+2. O consulta periódicamente el archivo delta más reciente.
+3. Aplica las actualizaciones en orden cronológico.
+
+### 7.3 Recuperación de contenido
+
+1. El cliente obtiene el HTML completo o el contenido canónico a través de `resolve_url` cuando se necesita una fundamentación más profunda.
+2. Puede solicitar solo contenido parcial si el servidor expone esa opción.
+3. Luego incrusta (embed), resume o indexa el contenido.
+
+### 7.4 Integración con RAG
+
+* Los resúmenes de OLAMIP alimentan los flujos de incrustación y recuperación.
+* Las URL canónicas proporcionan fundamentación (grounding).
+* Las etiquetas y prioridades ayudan en la clasificación (ranking).
+* Las políticas guían qué debe o no ingerirse.
+
+### 7.5 Actualizaciones continuas
+
+* Los archivos delta ayudan a mantener el sistema sincronizado.
+* A menudo se puede reducir el reprocesamiento.
+* El almacenamiento en caché y las comprobaciones de frescura pueden reducir el uso de ancho de banda y cómputo.
+
+---
+
+## 8. Mejores prácticas para administradores web
+
+### 8.1 Calidad de OLAMIP
+
+* Mantenga un JSON limpio y validado.
+* Mantenga los resúmenes concisos.
+* Use URL canónicas de manera consistente.
+* Normalice las etiquetas.
+* Use códigos de idioma BCP-47.
+
+### 8.2 Gestión de deltas
+
+* Automatice la generación de deltas.
+* Admita la recuperación delta por marca de tiempo si es necesario.
+* Use ventanas móviles si la simplicidad operativa es importante.
+* Mantenga las reglas de eliminación deterministas.
+
+### 8.3 Mejores prácticas para servidores MCP
+
+* Use nombres de herramientas descriptivos.
+* Declare las versiones de esquema explícitamente.
+* Devuelva errores estructurados.
+* Admita la transmisión solo donde sea útil y compatible.
+* Ofrezca puntos finales de instantáneas parciales cuando se trate de grandes conjuntos de contenido.
+* Diseñe para el almacenamiento en caché del cliente y la validación de frescura.
+
+### 8.4 Rendimiento
+
+* Use ETags o marcas de tiempo cuando corresponda.
+* Comprima las respuestas grandes.
+* Transmita transferencias grandes si el transporte y el servidor lo admiten.
+* Prefiera las actualizaciones incrementales sobre las transferencias completas repetidas cuando sea posible.
+
+---
+
+## 9. Beneficios arquitectónicos
+
+* **Sin rastreo ciego:** Los agentes conformes pueden usar interfaces estructuradas en lugar de descubrimiento heurístico.
+* **Sin raspado heurístico:** Los resúmenes de OLAMIP proporcionan el significado directamente.
+* **Menos ambigüedad:** Las URL canónicas y las políticas reducen los errores de interpretación.
+* **Menor riesgo de alucinaciones:** Las entradas deben existir en la fuente estructurada antes de ser tratadas como autorizadas.
+* **Fundamentación profunda opcional:** Todavía se puede obtener el HTML completo cuando sea necesario.
+* **Ingesta determinista:** Los sistemas de IA reciben datos predecibles y validados.
+
+---
+
+## 10. Conclusión
+
+MCP y OLAMIP pueden formar la base de una arquitectura web preparada para IA:
+
+* **OLAMIP** proporciona la estructura semántica.
+* **OLAMIP-DELTA** proporciona actualizaciones incrementales.
+* **MCP** proporciona una interfaz estandarizada para herramientas, recursos, descubrimiento y acceso estructurado.
+
+Juntos, pueden ayudar a los sistemas de IA a comprender, indexar y recuperar contenido con mayor confiabilidad y menos ambigüedad que el rastreo ciego por sí solo. No eliminan la necesidad de validación, lógica de actualización u obtención de respaldo, pero proporcionan un modelo de ingesta mucho más controlado.
