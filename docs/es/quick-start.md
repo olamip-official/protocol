@@ -15,41 +15,53 @@ Empieza con una instantánea pequeña y limpia de tus páginas más importantes.
 ```json
 {
   "protocol": "OLAMIP",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "identity": {
-    "name": "Ejemplo de Sitio Web",
+    "name": "Example Site",
     "type": "blog",
-    "canonical_description": "Un sitio web sobre tecnología y novedades de productos.",
-    "tags": ["tecnología", "blog"]
+    "canonical_description": "A website about technology and product updates.",
+    "canonical_context": {
+      "statement": "TechBlogName is an independent tech blog committed to unpacking the ideas, tools, and trends shaping tomorrow’s digital landscape—and what comes next.",
+      "epistemic_status": "rigorously-researched-tech-analysis",
+      "intended_audience": [
+        "startup-founders",
+        "software-engineers",
+        "everyday-consumers",
+        "enterprise-decision-makers"
+      ],
+      "exclusions": []
+    },
+    "tags": ["technology", "blog"]
   },
   "content": {
     "overview": {
-      "summary": "Un blog de tecnología que cubre noticias de productos, tutoriales y artículos de opinión."
+      "summary": "A technology blog covering product news, tutorials, and opinion pieces."
     },
     "sections": [
       {
         "title": "Blog",
-        "summary": "Artículos y guías.",
-        "url": "https://sudominio.com/blog/",
+        "summary": "Articles and guides.",
+        "url": "https://yourdomain.com/blog/",
         "section_type": "blog_category",
         "entries": [
           {
-            "title": "Bienvenido al blog",
-            "summary": "Una introducción al contenido y propósito del sitio.",
-            "url": "https://yourdomain.com/blog/bienvenido/",
+            "title": "Welcome to the Blog",
+            "summary": "An introduction to the site’s content and purpose.",
+            "url": "https://yourdomain.com/blog/welcome/",
             "content_type": "blog_article",
             "tags": ["intro", "blog"],
             "priority": "high",
-            "language": "es"
+            "temporal_scope": "2025",
+            "language": "en"
           }
         ]
       }
     ]
   },
   "metadata": {
-    "last_updated": "2026-04-06",
-    "language": "es",
-    "source_url": "https://sudominio.com/",
+    "last_updated": "2026-12-23",
+    "language": "en",
+    "source_url": "https://yourdomain.com/",
     "copyright": "© 2026 Example Site"
   }
 }
