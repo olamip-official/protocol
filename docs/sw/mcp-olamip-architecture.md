@@ -1,393 +1,617 @@
----
-title: "Ujumuishaji wa Kimuundo wa Itifaki za MCP na OLAMIP kwa Uwasilishaji wa Maudhui ya Wavuti Tayari kwa AI"
-description: "Mwongozo wa kina wa kiufundi kwa wasimamizi wa tovuti na wasanidi wanaotekeleza OLAMIP na MCP ili kuwasilisha maudhui ya wavuti yanayofahamika na mashine na yaliyoboreshwa kwa AI."
-tags:
-  - MCP
-  - OLAMIP
-  - OLAMIP-DELTA
-  - wavuti tayari kwa AI
-  - data iliyopangwa
-  - wavuti ya kisemantiki
-  - RAG
-  - grounding ya LLM
----
+# Uunganishaji wa Kisanifu wa Itifaki za MCP na OLAMIP kwa Utoaji wa Maudhui ya Wavuti Yaliyo Tayari kwa AI
 
-# Ujumuishaji wa Kimuundo wa Itifaki za MCP na OLAMIP kwa Uwasilishaji wa Maudhui ya Wavuti Tayari kwa AI
+*Copyright © 2025-2026 Ralph Gonzalez – https://olamip.org*
 
-## Jedwali la Yaliyomo
-- [Utangulizi](#utangulizi)
-- [1. Muhtasari wa Dhana](#1-muhtasari-wa-dhana)
-- [2. Mchoro wa Juu wa Usanifu](#2-mchoro-wa-juu-wa-usanifu)
-- [3. OLAMIP: Safu ya Snapshot ya Kisemantiki](#3-olamip-safu-ya-snapshot-ya-kisemantiki)
-  - [3.1 Vitu vya Msingi](#31-vitu-vya-msingi)
-  - [3.2 Kwa Nini OLAMIP ni Muhimu](#32-kwa-nini-olamip-ni-muhimu)
-- [4. OLAMIP-DELTA: Safu ya Sasisho za Nyongeza](#4-olamip-delta-safu-ya-sasisho-za-nyongeza)
-  - [4.1 Operesheni za Delta](#41-operesheni-za-delta)
-  - [4.2 Muundo wa Delta](#42-muundo-wa-delta)
-  - [4.3 Dirisha la Mzunguko dhidi ya Deltas Zenye Matoleo](#43-dirisha-la-mzunguko-dhidi-ya-deltas-zenye-matoleo)
-  - [4.4 Kanuni za Utambulisho](#44-kanuni-za-utambulisho)
-- [5. MCP: Safu ya Upatikanaji na Ujumuishaji](#5-mcp-safu-ya-upatikanaji-na-ujumuishaji)
-  - [5.1 Kwa Nini MCP Inahitajika](#51-kwa-nini-mcp-inahitajika)
-  - [5.2 Usanifu wa Zana za MCP](#52-usanifu-wa-zana-za-mcp)
-  - [5.3 Utekelezaji wa Seva ya MCP kwa OLAMIP](#53-utekelezaji-wa-seva-ya-mcp-kwa-olamip)
-    - [5.3.1 Muhtasari wa Mtiririko wa Utekelezaji](#531-muhtasari-wa-mtiririko-wa-utekelezaji)
-    - [5.3.2 Mchoro wa Usanifu: Jinsi Zana za MCP Zinavyoshirikiana na OLAMIP](#532-mchoro-wa-usanifu-jinsi-zana-za-mcp-zinavyoshirikiana-na-olamip)
-    - [5.3.3 Mwongozo wa Utekelezaji Hatua kwa Hatua](#533-mwongozo-wa-utekelezaji-hatua-kwa-hatua)
-    - [5.3.4 Kwa Nini Usanifu Huu ni Muhimu](#534-kwa-nini-usanifu-huu-ni-muhimu)
-- [6. Mtiririko wa Kazi wa Pamoja: Jinsi Mifumo ya AI Inavyotumia MCP + OLAMIP](#6-mtiririko-wa-kazi-wa-pamoja-jinsi-mifumo-ya-ai-inavyotumia-mcp--olamip)
-- [7. Mchoro wa Mwisho hadi Mwisho](#7-mchoro-wa-mwisho-hadi-mwisho)
-- [8. Mbinu Bora kwa Wasimamizi wa Tovuti](#8-mbinu-bora-kwa-wasimamizi-wa-tovuti)
-- [9. Hitimisho](#9-hitimisho)
+## 1. Utangulizi
+
+Mifumo ya kisasa ya AI inanufaika na utoaji wa maudhui uliopangiliwa na unaoweza kusomwa na mashine, badala ya kutegemea tu utambaji usio na mwongozo (blind crawling), ukusanyaji wa kubahatisha (heuristic scraping), au tafsiri ya HTML isiyopangiliwa. Katika usanifu huu, **OLAMIP** na **MCP** zinafanya kazi pamoja kutoa mtiririko wa maudhui (pipeline) ulio wazi zaidi na unaotabirika.
+
+* **OLAMIP / OLAMIP-DELTA:** Uwakilishi wa kimaana na wa kidaraja (hierarchical) wa maudhui ya tovuti pamoja na masasisho ya nyongeza (incremental updates).
+* **MCP (Model Context Protocol):** Itifaki sanifu ya kuweka wazi zana (tools), rasilimali (resources), na maelekezo (prompts) kwa wateja wa AI kupitia miingiliano iliyopangiliwa.
+
+Kwa pamoja, zinawezesha mtiririko wa data wenye ubora wa juu:
+
+`Website → OLAMIP → OLAMIP-DELTA → MCP tools/resources → AI agents / RAG pipelines`
+
+Mwongozo huu unaeleza jinsi ya kutekeleza usanifu huo kwa namna inayolingana na maana za OLAMIP na jukumu la sasa la MCP kama itifaki ya uunganishaji.
 
 ---
 
-# Utangulizi
+## 2. OLAMIP: Tabaka la Picha ya Kimaana (Semantic Snapshot Layer)
 
-Hati hii inaeleza jinsi Model Context Protocol (MCP) na OLAMIP, pamoja na OLAMIP-DELTA, zinavyounda usanifu mmoja wa kutoa maudhui ya wavuti katika umbo linaloweza kufasiriwa na mashine kwa mifumo ya AI. Hii inalenga wasimamizi wa tovuti wenye uzoefu, wataalamu wa SEO ya kiufundi, na wasanidi wanaosimamia majukwaa ya maudhui ya kiwango kikubwa, mifumo ya nyaraka, na miundombinu ya shirika.
+OLAMIP (`olamip.json`) ndio uwakilishi rasmi unaoweza kutafsiriwa na mashine wa muundo wa maudhui ya tovuti na metadata zake. Imeundwa kutoa tabaka thabiti la kimaana ambalo mifumo ya AI inaweza kulitumia kwa uingizaji (ingestion), urambazaji, na uthibitisho wa chanzo (grounding).
 
-Wazo kuu ni kutenganisha maelezo ya kisemantiki na upatikanaji wa kiutendaji. OLAMIP inaeleza tovuti kwa umbo lililopangwa ambalo mashine zinaweza kulielewa moja kwa moja, huku MCP ikiwezesha mifumo ya AI kufikia muundo huo kupitia zana za kawaida bila kukisia au kufanya ufuatiliaji usiodhibitiwa.
+### 2.1 Ugunduzi wa faili (Discovery)
 
----
+Wachapishaji wanapaswa kuweka wazi OLAMIP kwa kutumia ishara pacha za ugunduzi:
 
-# 1. Muhtasari wa Dhana
-
-Tabaka hizi tatu za itifaki zina majukumu yanayokamilishana:
-
-- **OLAMIP** hutoa uwakilishi wa kisemantiki uliopangwa wa mpangilio wa tovuti, kurasa, muhtasari, metadata, na sera.
-- **OLAMIP-DELTA** hutoa mabadiliko ya nyongeza ili mifumo ya AI ibaki imesawazishwa bila kuchakata upya tovuti nzima.
-- **MCP** hutoa tabaka la wakati wa utekelezaji linalowawezesha mawakala wa AI kuomba, kupata, na kutumia data ya OLAMIP kwa njia sanifu na isiyotegemea programu maalum.
-
-Mtiririko wa kawaida wa uchakataji ni:
-
-```text
-Tovuti → OLAMIP → OLAMIP-DELTA → Zana za MCP → Mifumo ya AI / mirija ya RAG
+```html
+<link rel="olamip" href="https://yourdomain.com/olamip.json">
+<meta name="olamip-location" content="https://yourdomain.com/olamip.json">
 ```
 
-Usanifu huu unaifanya tovuti iweze kueleweka kisemantiki na pia kutekelezeka kiutendaji ndani ya michakato ya LLM na retrieval.
+Ishara hizi zinarahisisha kwa vitambazi (crawlers), vithibitishaji (validators), na mifumo ya AI kugundua faili hiyo kwa uthabiti.
 
----
+### 2.2 Muundo mkuu wa faili
 
-# 2. Mchoro wa Juu wa Usanifu
+Faili ya OLAMIP ni hati halali ya JSON ya UTF-8 yenye:
 
-```text
-                   ┌──────────────────────────┐
-                   │         Tovuti           │
-                   │ HTML -  Metadata -  SEO  │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │         OLAMIP           │
-                   │  Snapshot kamili         │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │     OLAMIP-DELTA         │
-                   │  Kumbukumbu za mabadiliko│
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────┐
-                   │           MCP            │
-                   │ Zana - Raslimali - IO    │
-                   └─────────────┬────────────┘
-                                 │
-                                 ▼
-                   ┌──────────────────────────────┐
-                   │ Mifumo ya AI / injini za RAG │
-                   └──────────────────────────────┘
-```
+* `protocol`: Lazima iwe `"OLAMIP"`.
+* `version`: Toleo la itifaki, kama vile `"1.0.0"`.
+* `identity`: Utambulisho wa tovuti au shirika.
+* `content`: Muhtasari, sehemu (sections), sehemu ndogo (subsections), na maingizo (entries).
+* `metadata`: Metadata ya kiwango cha faili kama vile lugha na tarehe ya sasisho.
 
-Mchoro huu unaonyesha kwamba OLAMIP ni safu ya maelezo, OLAMIP-DELTA ni safu ya sasisho, na MCP ni safu ya ufikiaji na ujumuishaji.
+### 2.3 Kitu cha utambulisho (`identity`)
 
----
+Kitu cha `identity` kinafafanua tovuti au shirika linalowakilishwa na faili ya OLAMIP.
 
-# 3. OLAMIP: Safu ya Snapshot ya Kisemantiki
+* `name`: Inahitajika.
+* `type`: Inahitajika.
+* `canonical_description`: Inahitajika.
+* `canonical_context`: Inahitajika.
+* `temporal_scope`: Hiari.
+* `tags`: Hiari.
 
-`olamip.json` ni uwakilishi wa rejea ulio rasmi wa tovuti. Haishii tu kuorodhesha kurasa, bali hupanga kurasa hizo ndani ya muundo unaoweza kutumiwa na mifumo ya AI.
+#### 2.3.1 Kitu cha muktadha rasmi (`canonical_context`)
 
-OLAMIP kwa kawaida hutoa:
+Kitu cha `canonical_context` kinafafanua mada ya tovuti, lengo la uhariri, kiwango cha mamlaka, hadhira lengwa, na maudhui yaliyotengwa ili kusaidia miundo mikubwa ya lugha (LLMs) kutafsiri upeo wake wa jumla na uaminifu wake.
 
-- Metadata ya utambulisho: jina, aina, maelezo ya kanoni.
-- Muundo wa kimajengo wa maudhui: sections, subsections, entries.
-- Muhtasari ulioboreshwa kwa LLM.
-- URL za kanoni kwa grounding.
-- Tags, metadata ya lugha, na ishara za kipaumbele.
-- Sera wazi za kuruhusu au kukataza ingest.
+Kitu cha `canonical_context` kina:
 
-## 3.1 Vitu vya Msingi
+* `statement`: Inahitajika.
+* `epistemic_status`: Inahitajika.
+* `intended_audience`: Inahitajika.
+* `exclusions`: Inahitajika.
 
-| Kitu | Kusudi |
-|---|---|
-| Identity | Inaeleza tovuti kama huluki moja. |
-| Section | Huunganisha maudhui yanayohusiana ndani ya upeo wa kimantiki. |
-| Subsection | Muunganiko ulio ndani zaidi wenye kina kisicho na kikomo. |
-| Entry | Kipengele cha mwisho, kama ukurasa, bidhaa, au hati. |
+### 2.4 Kitu cha maudhui (`content`)
 
-## 3.2 Kwa Nini OLAMIP ni Muhimu
+Kitu cha `content` kina:
 
-- Hupunguza utata katika tafsiri ya LLM.
-- Hutoa muhtasari uliopangwa na unaoweza kutumiwa tena.
-- Husaidia kuweka kipaumbele kwa maudhui muhimu.
-- Hufanya kazi vizuri kwa tovuti za lugha nyingi.
-- Huongeza udhibiti wazi wa kuingiza maudhui.
+* `overview`
+* `sections`
+* `subsections` zilizowekwa ndani (nested)
+* `entries` za mwisho (leaf entries)
 
----
+Hii inasaidia miundo ya kidaraja ya viwango vingi.
 
-# 4. OLAMIP-DELTA: Safu ya Sasisho za Nyongeza
+### 2.5 Kitu cha sehemu (`Section`)
 
-`olamip-delta.json` hutoa sasisho za kila siku au zinazoendelea kwenye snapshot kuu, hivyo kuwezesha usawazishaji wa ufanisi bila kufuatilia tena tovuti nzima.
+Sehemu inawakilisha kundi kuu la maudhui kama vile kategoria ya blogu, kategoria ya nyaraka, mkusanyiko wa bidhaa, au kundi la miradi.
 
-## 4.1 Operesheni za Delta
+**Sehemu zinazohitajika:**
 
-| Operesheni | Maana |
-|---|---|
-| added | Entry au section mpya. |
-| updated | Sasisho za sehemu au kamili. |
-| removed | Kufutwa kwa kutegemea URL ya kanoni. |
+* `title`
+* `summary`
+* `url`
+* `section_type`
+* `entries`
 
-## 4.2 Muundo wa Delta
+**Sehemu za hiari:**
+
+* `policy`
+* `tags`
+* `priority`
+* `published`
+* `subsections`
+* `language`
+
+**Thamani za `section_type` zinazoruhusiwa ni pamoja na:**
+
+* `blog_category`
+* `news_section`
+* `product_collection`
+* `doc_category`
+* `research_category`
+* `project_group`
+* `content_section`
+
+### 2.6 Kitu cha ingizo (`Entry`)
+
+Ingizo ni kitengo kidogo zaidi cha maudhui katika OLAMIP.
+
+**Sehemu zinazohitajika:**
+
+* `title`
+* `summary`
+* `url`
+* `content_type`
+
+**Sehemu za hiari:**
+
+* `policy`
+* `tags`
+* `temporal_scope`
+* `priority`
+* `published`
+* `language`
+* `metadata`
+
+**Thamani za `content_type` zinazoruhusiwa ni pamoja na:**
+
+* `page`
+* `landing_page`
+* `legal_page`
+* `blog_article`
+* `news_article`
+* `product`
+* `service`
+* `doc_page`
+* `research_paper`
+* `dataset`
+* `project`
+* `media_item`
+* `resource`
+
+### 2.7 Kanuni za URL
+
+Sehemu ya `url` ndiyo kitambulisho rasmi (canonical identifier) kwa kila sehemu au ingizo.
+
+* Lazima iwe kamili (absolute).
+* Lazima iwe thabiti.
+* Lazima itumike kuondoa nakala (deduplication) na kurejesha taarifa.
+* Inapaswa kuelekeza kwenye eneo halisi la maudhui.
+
+### 2.8 Urithi wa sera (`policy`)
+
+Sehemu ya `policy` inadhibiti kama mifumo ya AI inaruhusiwa kuingiza (ingest) sehemu, sehemu ndogo, au ingizo.
+
+* **Thamani halali:** `allow`, `forbid`
+* **Tabia chaguo-msingi:** ikiwa hakuna sera iliyowekwa popote katika mlolongo wa vizazi vilivyotangulia, sera inayotumika ni `allow`.
+* Sera hurithiwa kuelekea chini kupitia muundo wa kidaraja.
+* `forbid` ni marufuku kali dhidi ya uingizaji.
+* `allow` inaruhusu uingizaji wa nodi inayowakilishwa.
+
+### 2.9 Mipangilio (Arrays) na sehemu zenye thamani nyingi
+
+Sehemu yoyote yenye thamani nyingi lazima iwakilishwe kama safu (array) ya JSON.
+
+**Mifano ni pamoja na:**
+
+* `tags`
+* orodha maalum ndani ya `metadata`
+
+**Kanuni za safu (array):**
+
+* Tumia mabano ya mraba (`[]`).
+* Tumia thamani zilizotenganishwa kwa koma.
+* Kila kipengele lazima kiwe mfuatano wa herufi (string) unaojitegemea.
+* Hifadhi mpangilio pale ambapo mpangilio una maana.
+
+### 2.10 Kitu cha metadata (`metadata`)
+
+Kitu cha `metadata` cha kiwango cha faili kinaweza kuhifadhi sifa kama vile:
+
+* `last_updated`
+* `language`
+* `source_url`
+* `copyright`
+
+**Mfano:**
 
 ```json
 {
-  "date": "YYYY-MM-DD",
+  "metadata": {
+    "last_updated": "2026-01-21",
+    "language": "en",
+    "source_url": "https://www.yourwebsite.com/",
+    "copyright": "© year Copyright Holder"
+  }
+}
+```
+
+### 2.11 Usaidizi wa lugha nyingi
+
+Lugha inaweza kufafanuliwa katika kiwango cha faili, sehemu, au ingizo.
+
+Tumia misimbo ya **BCP-47** kama vile:
+
+* `en`
+* `es`
+* `fr`
+* `de`
+* `pt-BR`
+* `zh-CN`
+* `ar`
+
+**Miongozo:**
+
+* Linganisha lebo (tags) na lugha ya ingizo isipokuwa dhana hiyo imesanifiwa kimataifa.
+* Epuka kuchanganya lugha katika lebo moja.
+* Tumia metadata ya lugha kuboresha urejeshaji, tafsiri, na ufahamu wa lugha mtambuka.
+
+### 2.12 Lebo (`tags`)
+
+Lebo hutoa ishara fupi za kimaana zinazosaidia mifumo ya AI kuweka pamoja maudhui yanayohusiana, kuondoa utata kati ya mada zinazofanana, na kuboresha usahihi wa urejeshaji.
+
+**Kanuni:**
+
+* Herufi ndogo (Lowercase).
+* Muundo wa tokeni moja (Single-token).
+* Herufi za ASCII pekee.
+* Kistari (`-`) kinaruhusiwa kwa dhana za maneno mengi.
+* Hakuna nafasi (spaces).
+* Hakuna alama za uakifishaji isipokuwa vistari.
+* Hakuna `camelCase`.
+* Hakuna `snake_case`.
+
+**Mbinu bora:**
+
+* Tumia lebo 3–7 kwa kila ingizo kama kiwango cha kawaida.
+* Pendelea dhana thabiti na mahususi za kikoa.
+* Epuka kurudia taarifa za muundo wa kidaraja.
+* Epuka kuweka lebo nyingi kupita kiasi.
+* Chukulia lebo kama metadata, si maneno muhimu ya uuzaji.
+
+**Mifano isiyofaa (Anti-patterns):**
+
+* Nafasi (Spaces).
+* Mistari ya chini (`_`).
+* CamelCase.
+* Kuunganisha maneno bila vitenganishi (Concatenation).
+* Lebo nyingi kupita kiasi.
+* Lebo zinazorudia vichwa vya habari.
+* Lebo zinazojirudia zenyewe.
+
+### 2.13 Kipaumbele (`priority`)
+
+Sehemu ya `priority` ni ishara ya umuhimu wa kategoria.
+
+**Thamani zinazoruhusiwa:**
+
+* `high`
+* `medium`
+* `low`
+
+**Mwongozo:**
+
+* `high` kwa maudhui makuu au muhimu sana.
+* `medium` kama chaguo-msingi kwa maudhui mengi.
+* `low` kwa maudhui maalum sana (niche), ya zamani, au yaliyopitwa na wakati.
+* Weka `high` kuwa nadra ili ishara iendelee kuwa na maana.
+
+### 2.14 Kanuni za uthibitishaji (Validation rules)
+
+Faili za OLAMIP lazima ziwe JSON halali na zifuate kanuni kali za kimuundo.
+
+* Sehemu zinazohitajika lazima ziwepo.
+* URL lazima ziwe rasmi (canonical) na kamili (absolute).
+* Mihtasari inapaswa kuwa mifupi, ikiwezekana chini ya herufi 500.
+* Sehemu ndogo lazima zifuate muundo (schema) wa `Section`.
+* Sehemu zisizojulikana zinaweza kupuuzwa na vichanganuzi kwa uoanifu wa baadaye, huku wachapishaji wakipaswa kuthibitisha dhidi ya schema ya hivi punde.
+
+### 2.15 Ulinganifu wa kimaana
+
+OLAMIP inakamilisha `schema.org` na JSON-LD.
+
+* `schema.org` inaeleza ukurasa *ni nini*.
+* OLAMIP inaeleza *kwa nini* ni muhimu na *jinsi* LLMs zinavyopaswa kuutafsiri.
+* Kutumia zote mbili kunatoa tabaka thabiti zaidi la data iliyopangiliwa kwa mifumo ya AI.
+
+---
+
+## 3. OLAMIP-DELTA: Tabaka la Usasishaji wa Nyongeza
+
+OLAMIP-DELTA (`olamip-delta.json`) ni faili saidizi ya hiari iliyo na mabadiliko pekee tangu sasisho la mwisho. Inaruhusu mifumo ya AI kusasisha faharasa yao bila kuchakata upya picha kamili ya OLAMIP.
+
+### 3.1 Lengo la delta
+
+Faili za delta zinasaidia mifumo ya AI kubaki sawa na mabadiliko ya moja kwa moja ya tovuti kama vile:
+
+* Kurasa mpya.
+* Kurasa zilizorekebishwa.
+* Kurasa zilizoondolewa.
+* Sehemu au sehemu ndogo mpya.
+* Mabadiliko ya muundo wa kidaraja.
+
+### 3.2 Operesheni za delta
+
+**Operesheni zinazotumika:**
+
+* `added`
+* `updated`
+* `removed`
+
+**Kanuni:**
+
+* Vipengele vya `added` ni vitu kamili vya OLAMIP kwa aina husika.
+* Vipengele vya `updated` vinaweza kuwa vya sehemu au kamili.
+* Vipengele vya `removed` vina `url` pekee.
+* `url` lazima iwe rasmi na kamili.
+* Hakuna URL inayopaswa kuonekana zaidi ya mara moja katika kitu kimoja cha delta.
+
+### 3.3 Muundo wa delta
+
+Kitu cha delta kinapaswa kujumuisha safu zote tatu, hata zinapokuwa tupu:
+
+```json
+{
+  "date": "2026-03-02",
   "added": [],
   "updated": [],
   "removed": []
 }
 ```
 
-## 4.3 Dirisha la Mzunguko dhidi ya Deltas Zenye Matoleo
+### 3.4 Kanuni za kiwango cha faili
 
-| Njia | Maelezo | Inafaa kwa |
-|---|---|---|
-| Dirisha la mzunguko | Faili moja inayohifadhi siku N za mwisho za mabadiliko. | Tovuti nyingi. |
-| Yenye matoleo | Faili moja kwa kila siku. | Wachapishaji wenye ujazo mkubwa. |
+Kwa faili za OLAMIP-DELTA:
 
-## 4.4 Kanuni za Utambulisho
+* `protocol` lazima iwe `"OLAMIP-DELTA"`.
+* `version` lazima ifuate mpango wa matoleo uliowekwa kumbukumbu.
+* `window_days`, ikiwepo, lazima iwe namba kamili chanya.
+* `deltas` haipaswi kuwa tupu.
+* Kila kitu cha delta lazima kijumuishe tarehe ya ISO 8601.
+* Vitu vya delta vinapaswa kupangwa kwa mpangilio wa tarehe unaopanda.
 
-- URL ni vitambulisho vya kanoni.
-- Mabadiliko ya URL yanahitaji kufuta kisha kuongeza upya.
-- Kufuta section huondoa vizazi vyake vyote.
+### 3.5 Dirisha linalosonga (Rolling window)
 
-Kanuni hizi huzuia kutokubaliana kati ya snapshot kuu na mabadiliko ya baadaye.
+Dirisha linalosonga linahifadhi mabadiliko ya hivi karibuni kwa kipindi maalum, kwa kawaida siku 7–30.
 
----
+**Kwa nini linasaidia:**
 
-# 5. MCP: Safu ya Upatikanaji na Ujumuishaji
+* Linapunguza hatari ya kukosa masasisho.
+* Linafanya uingizaji uliochelewa kuwa salama zaidi.
+* Linazuia faili za delta kukua bila kikomo.
 
-MCP hutoa kiolesura cha runtime ambacho mifumo ya AI hutumia kuomba na kutumia data ya OLAMIP.
+**Mwongozo wa kawaida:**
 
-## 5.1 Kwa Nini MCP Inahitajika
+* Masasisho ya kila siku: siku 7.
+* Masasisho ya kila wiki: siku 14–30.
+* Masasisho ya kila mwezi: siku 30–60.
+* Tovuti zenye maudhui mengi: angalau siku 30.
 
-Bila MCP, mifumo ya AI italazimika:
+### 3.6 Faili za delta zenye matoleo
 
-- Kufuatilia tovuti.
-- Kuchambua HTML.
-- Kudadisi muundo.
-- Kukisia maana.
+Delta zenye matoleo huhifadhi siku moja kwa kila faili badala ya dirisha linalosonga.
 
-Kwa MCP, inaweza:
+**Mfano:**
 
-- Kuomba `olamip.json` moja kwa moja.
-- Kuomba `olamip-delta.json`.
-- Kupata sections au entries maalum.
-- Kupokea sasisho kwa mahitaji.
-- Kuunganisha OLAMIP kwenye mirija ya RAG kwa njia ya uhakika.
+* `olamip-delta-2026-03-01.json`
+* `olamip-delta-2026-03-02.json`
+* `olamip-delta-2026-03-03.json`
 
-## 5.2 Usanifu wa Zana za MCP
+Hii inafaa vizuri kwa:
 
-MCP haifafanui zana zilizojengwa ndani mahsusi kwa OLAMIP. Badala yake, kila seva ya MCP huweka zana zake maalum. Majina yafuatayo ni **mifano ya mapendekezo** na si sehemu ya spesifikesheni ya MCP.
+* Tovuti za habari.
+* Katalogi kubwa.
+* Nyaraka zinazosasishwa mara kwa mara.
 
-Zana zinazoweza kutolewa na seva ya MCP:
+### 3.7 Ugunduzi (Discovery)
 
-- `get_olamip_snapshot` → hurejesha snapshot kamili ya `olamip.json`.
-- `get_olamip_delta` → hurejesha `olamip-delta.json`.
-- `resolve_url` → hupata HTML kamili ya ukurasa.
-- `list_sections` → huorodhesha muundo wa sections.
-- `get_entry` → hupata entry maalum kwa URL ya kanoni.
+Katika muundo wa OLAMIP, `olamip.json` hugunduliwa kwanza kupitia lebo sanifu za ugunduzi, na `olamip-delta.json` inaweza kupatikana katika saraka (directory) ileile au kupitia makubaliano ya majina.
 
-Majina haya yamekusudiwa kuwa wazi ili LLM iweze kuelewa madhumuni yake kwa urahisi.
+Mbinu salama ya utekelezaji ni:
 
-## 5.3 Utekelezaji wa Seva ya MCP kwa OLAMIP
+1. Gundua `olamip.json` kwanza.
+2. Angalia saraka ileile kwa faili za delta.
+3. Tumia delta zinazosonga au zenye matoleo kulingana na mkakati uliochaguliwa na tovuti.
 
-### 5.3.1 Muhtasari wa Mtiririko wa Utekelezaji
+### 3.8 Uhusiano na picha ya msingi (base snapshot)
 
-```text
-Fafanua zana → Tekeleza handlers → Sajili zana → Peleka seva ya MCP → AI agent aunganishwe → Zana zipatikane
-```
+* `olamip.json` ndiyo picha kamili rasmi.
+* `olamip-delta.json` ni kumbukumbu ya mabadiliko ya nyongeza.
+* Delta si mbadala wa picha kamili.
 
-Seva ya MCP inaweza kutekelezwa katika:
+### 3.9 Delta za sehemu na sehemu ndogo
 
-- Python
-- Node.js
-- Go
-- Rust
-- Java
-- au mazingira yoyote yanayoweza kuendesha mchakato wa muda mrefu
+Itifaki ya delta inatumika kwa sehemu na sehemu ndogo pamoja na maingizo.
 
-### 5.3.2 Mchoro wa Usanifu: Jinsi Zana za MCP Zinavyoshirikiana na OLAMIP
+**Mifano:**
 
-```text
-                 ┌──────────────────────────┐
-                 │      Seva ya MCP         │
-                 │  (utekelezaji mahususi)   │
-                 └─────────────┬────────────┘
-                               │
-     ┌─────────────────────────┼─────────────────────────┐
-     │                         │                         │
-     ▼                         ▼                         ▼
-┌──────────────┐       ┌──────────────┐         ┌────────────────┐
-│ get_olamip_  │       │ get_olamip_  │         │ resolve_url    │
-│ snapshot     │       │ delta        │         │ (pata HTML)    │
-└──────┬───────┘       └──────┬───────┘         └──────┬─────────┘
-       │                      │                        │
-       ▼                      ▼                        ▼
- [olamip.json]       [olamip-delta.json]        [HTML ya tovuti]
-       │                      │                        │
-       └──────────────┬──────┴──────────────┬─────────┘
-                      ▼                     ▼
-             ┌────────────────────────────────────┐
-             │ Agenti ya AI / pipeline ya RAG      │
-             │ (hutumia MCP kwa grounding)         │
-             └────────────────────────────────────┘
-```
+* `added` kwa sehemu au sehemu ndogo mpya.
+* `updated` kwa sehemu au sehemu ndogo zilizobadilishwa jina au kurekebishwa.
+* `removed` kwa sehemu au sehemu ndogo zilizoondolewa.
 
-### 5.3.3 Mwongozo wa Utekelezaji Hatua kwa Hatua
+**Kwa nyongeza za kiwango cha sehemu:**
 
-### Hatua ya 1 — Fafanua zana
-Kiwango cha chini kinachopendekezwa:
+* Jumuisha kitu kamili cha sehemu.
+* Tumia URL rasmi kamili.
+* Tumia `section_type` sahihi.
 
-- `get_olamip_snapshot`
-- `get_olamip_delta`
-- `resolve_url`
-- `list_sections`
-- `get_entry`
+**Kwa masasisho:**
 
-### Hatua ya 2 — Tekeleza kila zana
-Kila zana ni kazi ya upande wa seva inayopokea ingizo lililopangwa na kurudisha matokeo yaliyopangwa.
+* Jumuisha `url`.
+* Jumuisha sehemu zilizobadilika pekee, au kitu kamili.
 
-| Zana | Tabia |
-|---|---|
-| get_olamip_snapshot | Husoma `olamip.json`. |
-| get_olamip_delta | Husoma `olamip-delta.json`. |
-| resolve_url | Hupata HTML kupitia URL ya kanoni. |
-| list_sections | Huchambua OLAMIP na kurudisha muundo wa hierarchy. |
-| get_entry | Hutafuta entry maalum kwa URL. |
+**Kwa uondoaji:**
 
-### Hatua ya 3 — Sajili zana
-Usajili hufafanua:
+* Jumuisha `url` pekee.
 
-- Jina la zana.
-- Schema ya ingizo.
-- Schema ya matokeo.
-- Kazi ya handler.
+### 3.10 Mbinu bora
 
-### Hatua ya 4 — Peleka seva ya MCP
-Inaweza kupelekwa mahali popote:
-
-- VM ya wingu.
-- Container.
-- Mtandao wa kampuni.
-- Backend ya CMS.
-- Huduma ndogo ya microservice.
-
-### Hatua ya 5 — Ugunduzi wa zana na mawakala
-Agenti hupokea:
-
-- Orodha ya zana.
-- Majina.
-- Maelezo.
-- Schemas.
-
-## 5.3.4 Kwa Nini Usanifu Huu ni Muhimu
-
-Kwa kufichua OLAMIP kupitia zana za MCP, tovuti yako inakuwa kiolesura cha maarifa kilichopangwa badala ya lengo la ufuatiliaji usiodhibitiwa. OLAMIP hutoa muhtasari ulioratibiwa, URL za kanoni, metadata, na sera za ingest; MCP huhakikisha data hiyo inaweza kupatikana kwa njia iliyodhibitiwa na inayoweza kurudiwa.
-
-Badala ya crawling ya kukisia, agenti hutegemea:
-
-- Muhtasari uliopangwa.
-- URL za kanoni.
-- Tags na hierarchy.
-- Delta kwa mabadiliko ya nyongeza.
-
-Wakati mfumo wa AI unahitaji undani kamili — kwa mfano, vipimo vya bidhaa, maandishi ya kisheria, au nyaraka za kiufundi — unaweza kuita kazi kama `resolve_url` ili kupata HTML kamili. OLAMIP hushughulikia ugunduzi wa kisemantiki, MCP hushughulikia upatikanaji wa kina.
-
-### Kiutendaji, usanifu huu unamaanisha:
-
-- Hakuna crawling kipofu.
-- Hakuna kutoa maana kutoka HTML mbichi pekee.
-- Hakuna kukisia muundo.
-- Hakuna kurasa za kubuniwa.
-- Upatikanaji wa ukurasa kamili tu inapohitajika.
+* Unganisha utengenezaji wa delta na matukio ya CMS au usambazaji (deployment).
+* Sasisha delta kila wakati maudhui yanapobadilika.
+* Weka mihuri ya muda (timestamps) ikiwa sahihi.
+* Hifadhi `olamip.json` kamili iliyo ya sasa.
+* Tumia URL rasmi zilizo thabiti.
 
 ---
 
-# 6. Mtiririko wa Kazi wa Pamoja: Jinsi Mifumo ya AI Inavyotumia MCP + OLAMIP
+## 4. MCP: Tabaka la Uunganishaji wa Wakala (Agent Integration Layer)
 
-### Usawazishaji wa awali
-- MCP huchukua `olamip.json`.
-- Mfumo wa AI hujenga index kamili ya kisemantiki.
+MCP ni itifaki sanifu ya kuweka wazi zana, rasilimali, na maelekezo (prompts) kwa wateja wa AI. Ni pana zaidi kuliko urejeshaji wa data pekee, lakini bado inapaswa kuelezewa kama itifaki ya uunganishaji badala ya mazingira ya jumla ya uendeshaji wa wakala.
 
-### Usawazishaji wa nyongeza
-- MCP huchukua `olamip-delta.json`.
-- Mfumo hutumia mabadiliko kwa mpangilio wa muda.
+MCP kwa kawaida inasaidia:
 
-### Upatikanaji wa maudhui
-- MCP huchukua HTML kamili inapohitajika.
-- Mfumo hutumia maudhui kwa embedding, muhtasari, au indexing.
+* Ugunduzi wa uwezo (Capability discovery).
+* Miundo (schemas) ya zana iliyopangiliwa.
+* Matokeo yaliyopangiliwa.
+* Mwingiliano wa ombi/jibu katika kiwango cha usafirishaji (transport).
+* Utiririshaji (streaming) au masasisho ya maendeleo yanayoungwa mkono na usafirishaji pale inapohitajika.
+* Rasilimali na maelekezo pamoja na zana.
 
-### Ujumuishaji wa RAG
-- Muhtasari wa OLAMIP hulisha modeli za embedding.
-- URL za kanoni hutoa grounding ya kuaminika.
-- Tags na kipaumbele huongoza mpangilio wa retrieval.
-
-### Sasisho endelevu
-- Deltas hudumisha usawazishaji.
-- Hakuna haja ya kufuatilia tovuti nzima tena.
+Vyanzo vya hivi karibuni vya MCP pia vinaelekeza kwenye mwelekeo usio na hali (stateless) zaidi katika marekebisho ya `2026-07-28`, ambapo vipindi (sessions) na uanzishaji (initialization) vimeondolewa kwenye kiini cha itifaki.
 
 ---
 
-# 7. Mchoro wa Mwisho hadi Mwisho
+## 5. Usanifu wa Zana za MCP kwa OLAMIP
 
-```text
-[HTML ya Tovuti]
-      │
-      ▼
-[Snapshot ya OLAMIP]
-      │
-      ▼
-[Sasisho za OLAMIP-DELTA]
-      │
-      ▼
-[Zana za MCP]
-      │
-      ▼
-[Index ya AI / Vector Store]
-      │
-      ▼
-[Pipeline ya RAG / LLM]
-```
+### 5.1 Seti ya zana zinazopendekezwa
+
+| Zana | Lengo |
+| :--- | :--- |
+| `get_olamip_snapshot` | Kurejesha picha kamili au picha ya sehemu inayotumika. |
+| `get_partial_snapshot` | Kurejesha sehemu, maingizo, au metadata maalum. |
+| `get_olamip_delta` | Kurejesha faili ya delta ya hivi karibuni. |
+| `get_delta_since` | Kurejesha masasisho tangu muhuri maalum wa muda. |
+| `list_sections` | Kuorodhesha muundo wa kidaraja wa OLAMIP. |
+| `get_entry` | Kurejesha ingizo kupitia URL rasmi. |
+| `resolve_url` | Kuleta HTML au hati rasmi kwa ajili ya uthibitisho wa chanzo (grounding). |
+| `get_metadata_only` | Kurejesha metadata nyepesi kwa uingizaji. |
+| `subscribe_deltas` | Mtiririko maalum wa hiari wa masasisho unaotekelezwa na seva. |
+
+### 5.2 Mahitaji ya schema ya zana
+
+Kila zana inapaswa kufafanua:
+
+* Schema ya ingizo (Input schema).
+* Schema ya matokeo (Output schema).
+* Schema ya hitilafu (Error schema).
+* Toleo la schema (Schema version).
+* Usaidizi wa utiririshaji (streaming), ikiwa inatumika.
+
+### 5.3 Ugunduzi wa uwezo
+
+Elezea ushughulikiaji wa uwezo wa MCP kama ugunduzi na uteuzi wa vipengele.
+
+Mteja anaweza kuuliza kama seva inasaidia:
+
+* Utiririshaji (streaming) au arifa za maendeleo.
+* Urejeshaji wa picha za sehemu.
+* Urejeshaji wa delta kwa muhuri wa muda.
+* Matoleo maalum ya schema.
+
+Seva inapaswa kuonyesha uwezo ambao inauunga mkono kikweli pekee.
 
 ---
 
-# 8. Mbinu Bora kwa Wasimamizi wa Tovuti
+## 6. Kutekeleza Seva ya MCP kwa OLAMIP
 
-- Dumisha `olamip.json` ikiwa safi na halali.
-- Endesha uundaji wa delta kiotomatiki ndani ya CMS yako.
-- Weka muhtasari mfupi na unaolenga.
-- Tumia URL za kanoni kwa uthabiti.
-- Toa kipaumbele cha juu tu kwa maudhui ya muhimu sana.
-- Tumia misimbo ya lugha ya BCP-47 kwa tovuti za lugha nyingi.
-- Sanifisha tags kwa herufi ndogo na viunganishi.
+### 6.1 Mzunguko wa maisha wa utekelezaji
 
-Ni vyema pia kuongeza safu ya uthibitishaji kabla ya kuchapisha ili kukagua muundo, viungo, na uthabiti kati ya snapshot na delta. Hii hupunguza makosa yanayoweza kuingiza muktadha usio sahihi kwenye mifumo ya AI.
+1. Fafanua zana.
+2. Tekeleza vishughulikiaji (handlers).
+3. Tangaza schema na uwezo unaotumika.
+4. Sajili zana kwenye seva.
+5. Sambaza (deploy) seva ya MCP.
+6. Ruhusu mteja kuunganisha.
+7. Ruhusu mteja kugundua uwezo.
+8. Weka zana wazi kwa matumizi.
+
+### 6.2 Majukumu ya kishughulikiaji (Handler)
+
+Kila handler inapaswa:
+
+* Kuthibitisha ingizo.
+* Kurejesha matokeo yaliyothibitishwa na schema.
+* Kutoa hitilafu zilizopangiliwa.
+* Kuheshimu bendera za uwezo unaotumika.
+* Kusaidia urejeshaji wa sehemu unapoombwa.
+* Kusaidia utiririshaji (streaming) pale tu usafirishaji na utekelezaji wa seva unaporuhusu.
+
+### 6.3 Chaguzi za usambazaji (Deployment)
+
+Malengo yanayowezekana ya usambazaji:
+
+* Cloud VM.
+* Huduma ndogo iliyo ndani ya kontena (Containerized microservice).
+* Backend ya CMS.
+* Huduma ya mtandao wa shirika.
+* Uunganishaji wa upande wa pembeni (Edge-side integration).
+
+Maadamu mteja anaweza kufikia seva na usafirishaji uliochaguliwa unaungwa mkono, zana zinaweza kugunduliwa na kutumika.
 
 ---
 
-# 9. Hitimisho
+## 7. Jinsi Mifumo ya AI Inavyotumia MCP + OLAMIP
 
-MCP na OLAMIP kwa pamoja huunda usanifu wa baadaye wa kuwasilisha maudhui katika umbo linalofaa kwa akili bandia. OLAMIP hutoa muundo wa kisemantiki, OLAMIP-DELTA hutoa sasisho za nyongeza, na MCP hutoa kiolesura cha runtime kwa upatikanaji na ujumuishaji.
+### 7.1 Usawazishaji wa awali
 
-Matokeo ni mfumo unaoweza kuelewa, kuorodhesha, na kupata maudhui kwa usahihi wa juu bila kutegemea makisio, crawling isiyodhibitiwa, au hallucination. Huu ndio msingi wa vitendo wa tovuti iliyo tayari kwa AI.
+1. Mteja anagundua uwezo unaotumika.
+2. Anarejesha picha kamili au ya sehemu ya OLAMIP.
+3. Anajenga faharasa ya kimaana ya ndani.
+4. Anahifadhi picha hiyo kwenye cache kwa matumizi ya baadaye.
+
+### 7.2 Usawazishaji wa nyongeza
+
+1. Mteja anarejesha delta tangu muhuri wa muda wa mwisho unaojulikana, ikiwa inatumika.
+2. Au anauliza mara kwa mara faili ya delta ya hivi karibuni.
+3. Anatekeleza masasisho kwa mpangilio wa muda.
+
+### 7.3 Urejeshaji wa maudhui
+
+1. Mteja analeta HTML kamili au maudhui rasmi kupitia `resolve_url` pale ambapo uthibitisho wa kina (grounding) unahitajika.
+2. Anaweza kuomba maudhui ya sehemu pekee ikiwa seva inatoa chaguo hilo.
+3. Kisha anapachika (embed), anafanya muhtasari, au anaweka faharasa ya maudhui hayo.
+
+### 7.4 Uunganishaji wa RAG
+
+* Mihtasari ya OLAMIP inalisha mitiririko ya upachikaji na urejeshaji.
+* URL rasmi zinatoa uthibitisho wa chanzo (grounding).
+* Lebo na vipaumbele vinasaidia kupanga viwango (ranking).
+* Sera zinaongoza nini kinapaswa au hakipaswi kuingizwa.
+
+### 7.5 Masasisho endelevu
+
+* Faili za delta husaidia kuweka mfumo ukiwa umesawazishwa.
+* Uchakataji upya mara nyingi unaweza kupunguzwa.
+* Uhifadhi wa muda (caching) na ukaguzi wa upya vinaweza kupunguza matumizi ya kipimo data na rasilimali za kompyuta.
+
+---
+
+## 8. Mbinu bora kwa wasimamizi wa tovuti
+
+### 8.1 Ubora wa OLAMIP
+
+* Dumisha JSON safi na iliyothibitishwa.
+* Weka mihtasari ikiwa mifupi.
+* Tumia URL rasmi kwa uthabiti.
+* Sanifisha lebo.
+* Tumia misimbo ya lugha ya BCP-47.
+
+### 8.2 Usimamizi wa delta
+
+* Weka utengenezaji wa delta kuwa wa kiotomatiki.
+* Saidia urejeshaji wa delta kwa muhuri wa muda ikihitajika.
+* Tumia madirisha yanayosonga ikiwa urahisi wa kiutendaji ni muhimu.
+* Weka kanuni za uondoaji zikiwa za uhakika na zinazotabirika.
+
+### 8.3 Mbinu bora za seva ya MCP
+
+* Tumia majina ya zana yenye maelezo.
+* Tangaza matoleo ya schema waziwazi.
+* Rejesha hitilafu zilizopangiliwa.
+* Saidia utiririshaji (streaming) pale tu inapofaa na kuungwa mkono.
+* Toa miisho (endpoints) ya picha za sehemu kunapokuwa na kiasi kikubwa cha maudhui.
+* Buni kwa ajili ya caching ya mteja na uthibitishaji wa upya.
+
+### 8.4 Utendaji (Performance)
+
+* Tumia ETags au mihuri ya muda pale inapofaa.
+* Finyaza majibu makubwa.
+* Tiririsha (stream) uhamishaji mkubwa ikiwa usafirishaji na seva zinaruhusu.
+* Pendelea masasisho ya nyongeza badala ya uhamishaji kamili unaojirudia inapowezekana.
+
+---
+
+## 9. Faida za kisanifu
+
+* **Hakuna utambaji usio na mwongozo:** Wakala wanaofuata itifaki wanaweza kutumia miingiliano iliyopangiliwa badala ya ugunduzi wa kubahatisha.
+* **Hakuna ukusanyaji wa kubahatisha:** Mihtasari ya OLAMIP inatoa maana moja kwa moja.
+* **Utata mdogo:** URL rasmi na sera hupunguza makosa ya tafsiri.
+* **Hatari ndogo ya upotoshaji (hallucination):** Maingizo lazima yawepo katika chanzo kilichopangiliwa kabla ya kuchukuliwa kuwa rasmi.
+* **Uthibitisho wa kina wa hiari:** HTML kamili bado inaweza kuletwa inapohitajika.
+* **Uingizaji wa uhakika:** Mifumo ya AI hupokea data inayotabirika na iliyothibitishwa.
+
+---
+
+## 10. Hitimisho
+
+MCP na OLAMIP zinaweza kuunda msingi wa usanifu wa wavuti ulio tayari kwa AI:
+
+* **OLAMIP** hutoa muundo wa kimaana.
+* **OLAMIP-DELTA** hutoa masasisho ya nyongeza.
+* **MCP** hutoa kiolesura sanifu kwa zana, rasilimali, ugunduzi, na ufikiaji uliopangiliwa.
+
+Kwa pamoja, zinaweza kusaidia mifumo ya AI kuelewa, kuweka faharasa, na kurejesha maudhui kwa uaminifu wa juu na utata mdogo kuliko utambaji usio na mwongozo pekee. Haziondoi hitaji la uthibitishaji, mantiki ya kusasisha, au uletaji wa akiba, lakini zinatoa mfano wa uingizaji unaodhibitiwa zaidi.
